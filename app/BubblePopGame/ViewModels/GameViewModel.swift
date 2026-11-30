@@ -433,8 +433,11 @@ class GameViewModel {
         
         // 統計更新
         bubblesPopped += 1
-        currentStreak += 1
-        bestStreak = max(bestStreak, currentStreak)
+        // 数字モードの連続は、数字の泡を正しい順に割ったときだけ伸ばす（#105）
+        if effectiveGameMode != "numbered" {
+            currentStreak += 1
+            bestStreak = max(bestStreak, currentStreak)
+        }
         
         // スコア加算（ストリークボーナス付き）
         let baseScore = calculateScore(for: bubble)
