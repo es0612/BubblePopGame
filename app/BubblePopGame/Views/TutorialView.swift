@@ -515,9 +515,10 @@ struct TutorialBubbleView: View {
                 )
                 .frame(width: bubble.radius * 0.8, height: bubble.radius * 0.8)
         }
-        .position(bubble.position)
         .scaleEffect(bubble.isPopping ? 0 : 1)
         .opacity(bubble.isPopping ? 0 : bubble.alpha)
+        // 泡の中心を基準に縮めるため、position は scaleEffect の後に付ける（#99）
+        .position(bubble.position)
         .animation(.easeOut(duration: 0.3), value: bubble.isPopping)
     }
 }

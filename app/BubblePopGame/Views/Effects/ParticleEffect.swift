@@ -19,9 +19,10 @@ struct ParticleEffect: View {
                 Circle()
                     .fill(particle.color)
                     .frame(width: particle.size, height: particle.size)
-                    .position(particle.position)
-                    .opacity(particle.opacity)
                     .scaleEffect(particle.scale)
+                    .opacity(particle.opacity)
+                    // 粒の中心を基準に縮めるため、position は最後に付ける（#99）
+                    .position(particle.position)
             }
         }
         .onAppear {

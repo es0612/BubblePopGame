@@ -23,6 +23,9 @@ struct BubbleView: View {
                     x: bubble.type == .numbered ? 0 : sin(bubble.animationPhase * .pi * 0.3) * 3,
                     y: bubble.type == .numbered ? 0 : cos(bubble.animationPhase * .pi * 0.25) * 2
                 )
+                // 揺らぎの半透明は泡だけにかけ、数字は不透明のままにする（#81）。
+                // 割れている間は下のフェードだけにして、今までと同じ消え方にする
+                .opacity(bubble.isPopping ? 1 : bubble.alpha)
             
             // 安定した数字表示（回転やオフセットの影響を受けない）
             if bubble.type == .numbered, let number = bubble.number {
@@ -32,10 +35,11 @@ struct BubbleView: View {
                     .shadow(color: .black, radius: 1, x: 1, y: 1)
             }
         }
-        .position(bubble.position)
         .scaleEffect(bubble.isPopping ? (1.2 - bubble.popAnimationProgress * 1.2) : 1)
-        .opacity(bubble.isPopping ? (1.0 - bubble.popAnimationProgress * bubble.popAnimationProgress) : bubble.alpha)
+        .opacity(bubble.isPopping ? (1.0 - bubble.popAnimationProgress * bubble.popAnimationProgress) : 1)
         .blur(radius: bubble.isPopping ? bubble.popAnimationProgress * 3 : 0)
+        // 縮みは泡の中心を基準にしたいので、position は scaleEffect の後に付ける（#99）
+        .position(bubble.position)
         .animation(.easeOut(duration: 0.3), value: bubble.isPopping)
         .animation(.easeInOut(duration: 3).repeatForever(autoreverses: true), value: bubble.animationPhase)
         .accessibilityElement()
