@@ -1,6 +1,6 @@
 # #107 AdMob バナーを入れる — 設計
 
-- 状態: 設計（PO の承認待ち）
+- 状態: 設計（2026-12-01 に PO が承認）
 - 対象の版: 1.1.3（2026-11-30 の PO の判断「広告も 1.1.3 にまとめる」）
 - 関連: #107（本体）、#78（ASO。12-07 頃に配信 4 週後の計測）、OtetsudaiCoin#302（子ども向けの設定）、skill `admob-monthly-review`「新しいアプリを AdMob に足すとき」
 
@@ -99,7 +99,7 @@ B は Claude の判断（2026-12-01 の確認ページの「決めておいた�
 4. TestFlight で確かめて提出
 
 ### 6.1 EEA（欧州）の同意（PO の判断待ち）
-子ども向け・パーソナライズなしでも、EEA で Google 認定の同意管理（UMP）が要るかは未確認。手順 1 の中で Google の説明と AdMob の「欧州の規制」画面を読んで確かめ、要るとわかったときの進め方を先に決めておく（2026-12-01 の確認ページで質問）。LeafTimer に UMP の前例がある（`LeafTimer/app/LeafTimer/Components/AdsConsentServices.swift`、`-UMPDebugGeographyEEA` で検証）。
+子ども向け・パーソナライズなしでも、EEA で Google 認定の同意管理（UMP）が要るかは未確認。手順 1 の中で Google の説明と AdMob の「欧州の規制」画面を読んで確かめる。**要るとわかったら UMP を足す**（2026-12-01 の PO の回答。配信地域は今のまま）。LeafTimer に UMP の前例がある（`LeafTimer/app/LeafTimer/Components/AdsConsentServices.swift`、`-UMPDebugGeographyEEA` で検証）。
 
 ## 7. 作る人に任せること
 
