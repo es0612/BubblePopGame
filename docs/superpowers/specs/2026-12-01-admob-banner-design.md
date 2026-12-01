@@ -31,6 +31,7 @@ PO の判断（2026-11-29）: 収益化のため、シャボン玉消しゲー�
 ## 3. 制約（事実）
 
 - Info.plist は自動生成（`GENERATE_INFOPLIST_FILE = YES`、`project.pbxproj:402` ほか）。HiraganaMatchingGame #20 では `INFOPLIST_KEY_*` に書いたキーがビルドした plist に出なかった。`GADApplicationIdentifier` が無いと SDK は起動時に止まる（Google の説明。版ごとの挙動は未確認）
+- **SDK 13.13.0 は、`GADApplicationIdentifier` が空文字だと、start を呼ばなくても起動 2.6 秒で落ちる**（2026-12-01 に Release のシミュレータで実測。`GADApplicationVerifyPublisherInitializedCorrectly` が SDK 自身のキューで例外を投げる。クラッシュログ `BubblePopGame-2026-12-01-105315.ips`）。アプリ ID だけ入れ、ユニット ID を空にした Release は、落ちず、広告も出なかった（同じ日に実測）
 - 最小 OS は iOS 17.0（`IPHONEOS_DEPLOYMENT_TARGET = 17.0`）
 - Google の現行の説明（https://developers.google.com/admob/ios/targeting 、2026-12-01 に curl で原文を確認）:
   - 子ども向けの扱い: `MobileAds.shared.requestConfiguration.ageRestrictedTreatment = .child`。TFCD / TFUA は非推奨
@@ -61,7 +62,7 @@ B は Claude の判断（2026-12-01 の確認ページの「決めておいた�
   - `static var bannerAdUnitID: String`・`applicationIdentifier: String`: Info.plist から読む（空文字なら広告なし）
 - `BannerAdView`（新規、`Views/Components/`）: `UIViewRepresentable`。`bannerAdUnitID` が空なら何も描かない（`EmptyView` 相当）。空でなければ `startIfNeeded()` の後に `BannerView(adSize: AdSizeBanner)` を作って `load(Request())` する。`npa=1` の extras は使わない（`publisherPrivacyPersonalizationState` に置き換える）
 - Info.plist: `app/BubblePopGame/Info.plist` を足し、`INFOPLIST_FILE` に指定する（自動生成と合成される）。中身は `GADApplicationIdentifier = $(GAD_APPLICATION_IDENTIFIER)` と `GADBannerAdUnitID = $(GAD_BANNER_AD_UNIT_ID)` の 2 キー
-- ビルド設定: Debug は Google のテスト用の ID（アプリ ID・バナーのユニット ID。値は着手時に Google の説明から写す）、Release は AdMob で作る本番の ID。本番 ID ができるまで Release は空文字にしておく（＝広告なしで動く）
+- ビルド設定: Debug は Google のテスト用の ID（アプリ ID・バナーのユニット ID）。Release のアプリ ID は AdMob で作る本番の ID を、**コードの PR をマージする前に**入れる（空だと起動時に落ちるため。2026-12-01 の PO の回答「本番のアプリ ID を先に作る」）。Release のユニット ID は、本番の広告ユニットができるまで空文字にしておく（＝広告なしで動く）
 
 ### 5.2 画面
 - 設定画面（`SettingsView`、`ScrollView` + `toolbar`）: `.safeAreaInset(edge: .bottom) { BannerAdView() }` で、スクロールしても下に固定
@@ -93,8 +94,8 @@ B は Claude の判断（2026-12-01 の確認ページの「決めておいた�
 
 ## 6. 順番
 
-1. コード（5.1〜5.3）を 1 本の PR にする。Release の ID は空のまま → マージしても、1.1.3 のビルドは広告なしで動く。ただし SDK はバイナリに入るので、広告 SDK 0 件を前提にした文言（`docs/app-store-metadata.md:249,335`・プライバシーポリシー）のまま提出しない。提出は手順 3 の後。12-07 より前に 1.1.3 を出す必要が出たら、そのときにこの PR を revert して出す（Claude の判断）
-2. AdMob でアプリと広告ユニットを作り、Release の ID を入れる PR
+1. AdMob にこのアプリを追加し、本番のアプリ ID を Release に入れる。コード（5.1〜5.3）と合わせて 1 本の PR にする。Release のユニット ID は空のまま → マージしても、1.1.3 のビルドは広告なしで動く。ただし SDK はバイナリに入るので、広告 SDK 0 件を前提にした文言（`docs/app-store-metadata.md:249,335`・プライバシーポリシー）のまま提出しない。提出は手順 3 の後。12-07 より前に 1.1.3 を出す必要が出たら、そのときにこの PR を revert して出す（Claude の判断）
+2. AdMob で広告ユニットを作り、Release のユニット ID を入れる PR
 3. 12-07 頃に #78 の計測を取った後、ストアの文言・スクショ・プライバシーポリシー・ASC の申告を差し替える
 4. TestFlight で確かめて提出
 
@@ -106,7 +107,6 @@ B は Claude の判断（2026-12-01 の確認ページの「決めておいた�
 - `BannerAdView` の細かい作り（`UIViewRepresentable` のまま / SwiftUI のラッパー）
 - 広告が読み込めなかったときに 50pt の枠を残すか詰めるか（どちらでもよい。ボタンと重ならないこと）
 - テスト用 ID の値（Google の説明から写す）
-- 中身が空の `GADApplicationIdentifier` で SDK が止まらないか（止まるなら、ID が空のときは SDK に触れない作りで避ける）
 - 同期フォルダ（`PBXFileSystemSynchronizedRootGroup`）に置いた `Info.plist` がリソースとしてコピーされないようにする扱い
 - UI テスト（`-testPlan Full`）で広告を止める方法
 

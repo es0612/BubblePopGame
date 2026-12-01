@@ -16,14 +16,14 @@
 - すべてのリクエストに `ageRestrictedTreatment = .child`、`maxAdContentRating = .general`、`publisherPrivacyPersonalizationState = .disabled`、`coarseLocationCollectionEnabled = false`
 - ATT・UMP・`SKAdNetworkItems`・インタースティシャル・リワードは入れない
 - バナーは固定サイズ `AdSizeBanner`（320×50）
-- Debug は Google のテスト用 ID、Release は空文字（本番 ID は手順 2 の別 PR）
+- Debug は Google のテスト用 ID。Release のアプリ ID は AdMob の本番の ID（空だと SDK 13.13 が起動時に落ちる。2026-12-01 に実測）、Release のユニット ID は空文字（本番のユニットは手順 2 の別 PR）
 - ユニットテストから SDK の start と `BannerView.load` を呼ばない（CLAUDE.md の AVAudioEngine の決まりと同じ）
 - `--screenshot=<画面>`（DEBUG）で起動したときはバナーを出さない
 - 最小 OS は iOS 17.0。新しい `.swift` はフォルダに置けばターゲットに入る（`PBXFileSystemSynchronizedRootGroup`）
 
 ## Review Focus
 
-1. Release（ID が空）で起動 → 設定・ハイスコアを開いても落ちず、バナーの枠も出ない（Task 3 の `shouldShow` のテスト + Task 5 の Release 起動の確認）
+1. Release（アプリ ID は本番、ユニット ID は空）で起動 → 落ちず、設定・ハイスコアを開いてもバナーの帯も隙間も出ない（Task 3 の `shouldShow` のテスト + Task 5 Step 1 の Release の UITest。アプリ ID が空の Release は起動時に落ちることを 2026-12-01 に確認済み）
 2. 設定を何度も開閉しても、SDK の start は 1 回だけ（Task 2 の `startsOnlyOnce`）
 3. 広告が読み込めない（オフライン）ときに、ボタンやスクロールの中身とバナーの枠が重ならない（Task 4 の手動確認・機内モード相当でスクショ）
 4. iPad（13"）で、バナーが中央に 320pt で出て、レイアウトが崩れない（Task 4 のスクショ）
@@ -160,7 +160,7 @@
 
 ### Task 5: Release の確かめと PR
 
-- [ ] **Step 1: Release をシミュレータ向けにビルドして起動**し、設定・ハイスコアを開いても落ちず、広告の枠も出ないことを確かめる（Review Focus 1）
+- [ ] **Step 1: AdMob にアプリを追加し、本番のアプリ ID を Release の `GAD_APPLICATION_IDENTIFIER` に入れる**（PO の OK 済み。Chrome で行う）。そのうえで Release をシミュレータ向けにビルドし、使い捨ての UITest で、起動 8 秒後も前面で動いている・設定とハイスコアにバナーの帯も隙間も出ないことを確かめる（Review Focus 1）
 - [ ] **Step 2: `SWIFT_STRICT_CONCURRENCY=complete` でビルド**し、`AdStarter`・`BannerAdView` の周りに新しい警告が出ていないか見る（CLAUDE.md の「見えない警告」）
 - [ ] **Step 3: EEA の同意の要否を読む**（設計書 6.1）。Google の EU ユーザーの同意ポリシーの説明（`curl -sL` で原文）と、AdMob の「プライバシーとメッセージ」→「欧州の規制」画面（Chrome で読むだけ）を読み、子ども向け・パーソナライズなしで UMP が要るかを PR 本文に事実と出典で書く。要るなら、UMP は別の計画にする（PO の回答: 要るなら UMP を足す）
 - [ ] **Step 4: PR を出す**。本文に「Refs #107」（受け入れは配信後でないと確かめられないため `Closes` にしない）・Review Focus 5 行の確認結果・スクショ・「12-07 の計測の後でないと提出しない」を書く。マージは PO の OK の後
