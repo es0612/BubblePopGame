@@ -8,6 +8,17 @@
 //
 
 import Foundation
+import GoogleMobileAds
+
+/// 子ども向けの設定を入れる先。SDK の RequestConfiguration と、テストの偽物が適合する
+protocol AdRequestConfigurationTarget: AnyObject {
+    var ageRestrictedTreatment: AgeRestrictedTreatment { get set }
+    var maxAdContentRating: GADMaxAdContentRating? { get set }
+    var publisherPrivacyPersonalizationState: PublisherPrivacyPersonalizationState { get set }
+    var coarseLocationCollectionEnabled: Bool { get set }
+}
+
+extension RequestConfiguration: AdRequestConfigurationTarget {}
 
 enum AdConfiguration {
     /// バナーの広告ユニット ID。キーが無いときは空文字
@@ -18,6 +29,15 @@ enum AdConfiguration {
     /// AdMob のアプリ ID。キーが無いときは空文字
     static func applicationIdentifier(in bundle: Bundle = .main) -> String {
         string(for: "GADApplicationIdentifier", in: bundle)
+    }
+
+    /// すべての広告リクエストを子ども向けにする（Google の説明: developers.google.com/admob/ios/targeting）。
+    /// 子ども向けの扱い・内容の上限 G・パーソナライズなし。位置の許可は求めていないが、念のため位置も集めない
+    static func applyChildSafeSettings(to target: AdRequestConfigurationTarget) {
+        target.ageRestrictedTreatment = .child
+        target.maxAdContentRating = .general
+        target.publisherPrivacyPersonalizationState = .disabled
+        target.coarseLocationCollectionEnabled = false
     }
 
     private static func string(for key: String, in bundle: Bundle) -> String {
