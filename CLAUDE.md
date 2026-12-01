@@ -127,6 +127,7 @@ app/BubblePopGame/
   - tap が要る画面（チュートリアルの 2 枚目など）: **アプリを入れていないシミュレータ**を選んで初回起動にし、XCUITest で `accessibilityIdentifier`（例 `tutorialNext`）を tap して `app.screenshot()` と `staticTexts` のラベルを書き出す。UITest は `-testPlan Full` で流す。いつも使うシミュレータの記録を消さないために、アプリの削除はしない
   - ViewModel の値で決まる表示（HUD の倍率など）: ホスト付きのユニットテストで ViewModel に値を入れ、`ImageRenderer(content: GameView(viewModel:))` で PNG に書き出す
   - 耳で聞く音・実機でしか出ない差は、これでは確かめられない（TestFlight か `ios-device-check`）
+  - **Release でしか出ない差**（本番の ID・`#if DEBUG` の外の値）は、Release 構成の UITest で確かめる。ユニットテストは DEBUG 専用のメンバー（`debugGameTimeOverride` など）を使うので Release ではコンパイルできず、`ENABLE_TESTABILITY=YES` を足しても通らない。使い捨ての worktree で `BubblePopGameTests/*.swift` を外し、空のテスト 1 件だけにしてから `-configuration Release -testPlan Full` で流す。Release は `--skip-tutorial` を読まないので、初回のチュートリアルは「スキップ」を押して抜ける（2026-12-01 #107: 広告のアプリ ID が空の Release が起動 2.6 秒で落ちるのを、これで見つけた）
 - 永続化された GameSettings は SwiftData なので `UserDefaults trick`（`xcrun simctl spawn ... defaults write`）が効かない点に注意
 - 起動確認では、**確かめたい機能が動く画面まで届くか**を先に決める。BGM のようにメニュー画面で鳴る機能は、初回起動のチュートリアルで止まった screenshot では確かめたことにならない。DEBUG 起動引数（`--skip-tutorial`、`--screenshot=<画面>`）で目的の画面へ直行させる（#92）
 - 永続化フラグ（`isFirstLaunch` 等）で初期化フローが分岐する場合、手動 walk-through は「初回起動」「2回目以降」の両経路を必ず検証する。Tutorial を経由するかどうかで `updateScreenBounds` のような重要な副作用がスキップされ、本番バグの温床になる
@@ -137,6 +138,12 @@ app/BubblePopGame/
   3. **View 固有の座標計算は共有 screenBounds でなく、その View 自身の `geometry.size` を使う**（例: TutorialView の練習バブル配置）
 - ⚠️ **検証後の cleanup を忘れない**: `xcrun simctl launch` でアプリを起動して screenshot を撮ったら、検証完了後に必ず `xcrun simctl terminate <SIM> <BUNDLE>`（必要なら `xcrun simctl shutdown <SIM>`）で停止する。本アプリは BGM がデフォルト ON（`bgmEnabled = true`）でメニュー画面で自動再生されるため、起動しっぱなしにすると裏で音楽が鳴り続ける。**音声を持つアプリの検証では terminate を特に徹底する**
 - バグ報告 issue の screenshot は一次証拠。**public repo なら `curl -L <github user-attachments の画像URL> -o /tmp/x.png` でダウンロード → Read で直接解析**できる（`gh issue view --json body` では `![image](...)` の URL は取れても画像本文は得られない）。タイトルだけで原因を推測せず、必ず画像を見ること（#23/#24 は画像で「メニュー停止」「練習バブル不可視」と即断定できた）
+
+### 広告（AdMob・UMP）
+
+- ⚠️ **Google Mobile Ads SDK 13.13 は、`GADApplicationIdentifier` が空だと start を呼ばなくても起動時に落ちる**。Release のアプリ ID は AdMob の本番の値にし、空にしてよいのはユニット ID だけ（空なら広告を出さない）。`ReleaseAdIdentifierTests` が pbxproj を読んで守っている（2026-12-01 #107）
+- ⚠️ **広告 SDK と UMP は、本番の ID で一度は動かす**。Google のサンプル ID にはアカウント側の設定が揃っているので、不足が隠れる。本番のアプリ ID では、AdMob の「欧州の規制」にメッセージが無いと、UMP は日本でも EEA でも `Code=4（no form(s) configured）` を返した（2026-12-01、メッセージを公開して解消）。確かめ方は、使い捨ての worktree で UMP を呼ぶテストを書き、`GAD_APPLICATION_IDENTIFIER=<本番 ID>` をコマンドラインで渡して流す
+- 子ども向けなので、UMP は全員に `isTaggedForUnderAgeOfConsent = true` を付け、同意画面を出さない（PO 判断。タグありなら `canRequestAds` は true・「同意を変える」入口は不要、を本番 ID で確認）。設計は `docs/superpowers/specs/2026-12-01-admob-banner-design.md` と `…-ump-under-age-design.md`
 
 ### Swift の幾何計算
 
@@ -170,6 +177,7 @@ app/BubblePopGame/
 - ⚠️ **説明文の doc と live の差を「体裁の違い」で片付けない**。v1.1 では体裁の差（`【】`・`•`）に紛れて「制限時間 15 秒〜」という事実の誤り（コードは `30...180`）が live に残っていた。中身の差はコードを grep して、どちらが正しいかを確かめる（体裁の差は #54 で live を正本にして doc に取り込んだ）。✅ 一致しているかは目視でなく SHA-256 で確認する。ブラウザ側は `javascript_tool` で `[name=description]` の値を `crypto.subtle.digest('SHA-256', …)` に通し、doc 側はコードブロックを抜き出して同じく SHA-256 を取って比べる（#54/#60 で実施。1 文字の差も検出できる）
 - ⚠️ **リリースタグは提出したビルドのビルド元 commit に打つ**。Xcode Cloud の手動ビルドは、ビルドした時点の main の commit を使う（v1.1 build 46 = `03e7ca3`）。その後の docs PR マージで main の先頭はずれるため、`git tag -a v1.1 03e7ca3` のように commit を明示する
 - ⚠️ **審査を通ってタグを打ったら、同じ日のうちに `MARKETING_VERSION` を次のパッチに上げる PR を出す**。Xcode Cloud の `Default` ワークフローは main の変更でアーカイブ → ASC へアップロードするため、据え置くと docs だけの PR のマージでも承認済みバージョンのビルドが作られ、ITMS-90186 / 90062 の却下メールが届く（#58: v1.1 承認後に PR #56 のマージで build 48 が却下された）。あわせて開始条件の「ファイルとフォルダ」を `app/` 配下に限定する（2026-10-17 に `/app/` で設定済み。入力欄は `/` から始まるので、続けて `app/` と入力する。末尾の `/` は、リポ直下の `app-icon-designer.html`・`app-store-assets/` と前方一致させないために付けた。前方一致になるかどうかは未検証）。✅ この設定のあと、docs だけの PR #60・#62 をマージしても新しいビルドは起動しなかった（2026-10-17、最新は build 49 のまま）。2026-11-08 にも ASC で開始条件が残っていることを確かめ、docs だけの PR を 3 回マージしてもビルドは起動しなかった。順番は「開始条件を絞る → バージョンを上げる PR（#59）をマージ → docs PR をマージ」で、#59 の build 49 は 1.1.1 として受理され、ITMS-90186 のメールは 0 通だった。⚠️ 前方一致でリポ直下の `app-icon-designer.html`・`app-store-assets/` だけに触れる PR が起動してしまうかは、まだ確かめていない。**docs だけの PR をマージする前に、この設定が残っているかを ASC で確認する**（2026-10-18 は設定ページを読む代わりに、docs だけの PR を**アプリの PR より先に**マージし、Xcode Cloud のビルド一覧の「最終コミット」にその PR が出てこないことで確認した。設定ページの「Leave site?」も避けられる）（ワークフロー設定ページは読むだけでも、離れるときに「Leave site?」が出ることがある。確認には別のタブを使う）。手順と他アプリの事例は skill `release-version-bump-check`。物差し: リリースの間に届く ITMS-90186 のメールが 0 通
+- ⚠️ **`app/` を変えた PR をマージしたら、Xcode Cloud のビルド一覧（main / Default）で、そのマージのビルドが起動したかを見る**。2026-11-28 の #106 は `app/` を変えたのにビルドが 1 本も起動せず（取り消された分も無し、原因は未確認）、TestFlight の最新に #106 の修正が入っていなかった。前回の報告で「build 59 ができる見込み」と書いていたが外れた。一覧の「最終コミット」にそのマージが出ていなければ、次の `app/` のマージを待つか、手動でビルドを始める（書き込みなので PO の OK の後）
 - ⚠️ **API Key 認証の `fastlane precheck` は IAP チェック非対応**。IAP を持たないアプリでも `--include_in_app_purchases false` を付けないとエラーになるので、API Key 運用時は常時付与する
 
 ### Git運用
