@@ -87,6 +87,10 @@ struct HighScoreView: View {
                 .cornerRadius(10)
             }
             .padding(.horizontal)
+
+            // 広告は「メニューに戻る」から 24pt 以上離して出す。子どもの押し間違いを減らすため（#107）
+            BannerAdView()
+                .padding(.top, 24)
         }
         .background(
             LinearGradient(colors: [.purple.accessible().opacity(0.3), .pink.accessible().opacity(0.1)], 

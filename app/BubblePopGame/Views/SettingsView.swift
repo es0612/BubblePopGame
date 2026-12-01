@@ -329,6 +329,10 @@ struct SettingsView: View {
             .padding(.horizontal, 20)
             .padding(.vertical, 10)
         }
+        // 広告は保護者が開く設定画面の下にだけ固定で出す（#107）
+        .safeAreaInset(edge: .bottom) {
+            BannerAdView()
+        }
         .navigationTitle(NSLocalizedString("settings_title", comment: "Settings title"))
         .navigationBarTitleDisplayMode(.large)
         .toolbar {
