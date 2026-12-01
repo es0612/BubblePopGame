@@ -4,7 +4,9 @@
 //
 //  #107: 広告の設定。ID は Info.plist（app/BubblePopGame/Info.plist）から
 //  ビルド設定ごとに読む。Debug は Google のテスト用の ID、Release は本番の ID。
-//  ID が空なら広告を出さない（本番 ID を作る前の Release でも壊れないように）。
+//  ⚠️ アプリ ID は空にできない: SDK 13.13 は start を呼ばなくても起動時に ID を確かめ、
+//  空だと落ちる（2026-12-01 に実測。ReleaseAdIdentifierTests で守る）。
+//  空にしてよいのはユニット ID だけで、空なら広告を出さない（本番のユニットを作る前の Release）。
 //
 
 import Foundation

@@ -3,7 +3,8 @@
 //  BubblePopGame
 //
 //  #107: 設定画面とハイスコア画面の下に出す、固定サイズ（320×50）のバナー。
-//  - 広告の ID が空なら何も描かない（本番 ID を作る前の Release でも壊れない）
+//  - ユニット ID が空なら何も描かない（本番のユニットを作る前の Release）。
+//    アプリ ID は空にできない（SDK が起動時に落ちる。AdConfiguration.swift を参照）
 //  - ストアのスクショを撮るとき（DEBUG の --screenshot）は描かない
 //  - SDK の start は、最初にバナーを描くときに 1 回だけ（AdStarter）
 //

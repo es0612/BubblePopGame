@@ -63,7 +63,7 @@
 - [ ] **Step 5: Info.plist とビルド設定を足す**
   - `Info.plist` は `GADApplicationIdentifier = $(GAD_APPLICATION_IDENTIFIER)`・`GADBannerAdUnitID = $(GAD_BANNER_AD_UNIT_ID)` の 2 キーだけ
   - アプリターゲットの Debug / Release に `INFOPLIST_FILE = BubblePopGame/Info.plist`（`GENERATE_INFOPLIST_FILE = YES` は残す）
-  - `GAD_APPLICATION_IDENTIFIER`・`GAD_BANNER_AD_UNIT_ID`: Debug は Step 1 の値、Release は `""`
+  - `GAD_APPLICATION_IDENTIFIER`・`GAD_BANNER_AD_UNIT_ID`: Debug は Step 1 の値、Release は `""`（**後で変更**: アプリ ID が空だと起動時に落ちると Task 5 でわかり、Release のアプリ ID は本番の値にした。空にしてよいのはユニット ID だけ）
   - アプリの同期フォルダに `PBXFileSystemSynchronizedBuildFileExceptionSet`（`membershipExceptions = (Info.plist,)`）を足す（OtetsudaiCoin `project.pbxproj:36-56` と同じ形）
 
 - [ ] **Step 6: `AdConfiguration` を書く**（`bundle.object(forInfoDictionaryKey:) as? String ?? ""`）
@@ -71,7 +71,7 @@
 - [ ] **Step 7: テストが通ることと、plist にキーが入ったことを確かめる**
   Run: Step 3 と同じ → 2 件 passed。
   Run: Debug と Release（`-sdk iphonesimulator`）をビルドし、それぞれ `plutil -p <DerivedData>/.../BubblePopGame.app/Info.plist | grep GAD`
-  Expected: Debug は 2 キーとも Step 1 の値、Release は 2 キーとも `""`。`Info.plist` がアプリのリソースに重複コピーされた警告が出ない
+  Expected: Debug は 2 キーとも Step 1 の値、Release は 2 キーとも `""`（Task 5 の変更後は、アプリ ID が本番の値・ユニット ID が `""`）。`Info.plist` がアプリのリソースに重複コピーされた警告が出ない
 
 - [ ] **Step 8: コミット**（`git add` はパス指定。`Package.resolved` も含める）
 

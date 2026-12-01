@@ -57,3 +57,36 @@ struct AdConfigurationTests {
         #expect(starter.hasStarted)
     }
 }
+
+/// Release のアプリ ID を空に戻すと、SDK 13.13 は start を呼ばなくても起動時に落ちる
+/// （2026-12-01 に Release のシミュレータで実測）。ユニットテストは Debug で走るので、
+/// Release の値はビルド設定（project.pbxproj）を読んで守る。
+@Suite("Release の広告 ID (#107)")
+struct ReleaseAdIdentifierTests {
+
+    /// アプリターゲットの Release のビルド設定から、キーの値を読む
+    static func releaseSetting(_ key: String) throws -> String? {
+        let testsDir = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+        let pbxproj = testsDir.deletingLastPathComponent()
+            .appendingPathComponent("BubblePopGame.xcodeproj/project.pbxproj")
+        let text = try String(contentsOf: pbxproj, encoding: .utf8)
+        // アプリターゲットの Release（PRODUCT_BUNDLE_IDENTIFIER = com.asapapalab.BubblePopGame を含むもの）
+        let blocks = text.components(separatedBy: "isa = XCBuildConfiguration;")
+        let release = try #require(blocks.first {
+            $0.contains("PRODUCT_BUNDLE_IDENTIFIER = com.asapapalab.BubblePopGame;") && $0.contains("name = Release;")
+        })
+        for line in release.split(separator: "\n") {
+            let t = line.trimmingCharacters(in: .whitespaces)
+            if t.hasPrefix("\(key) = ") {
+                return String(t.dropFirst(key.count + 3).dropLast()).trimmingCharacters(in: CharacterSet(charactersIn: "\""))
+            }
+        }
+        return nil
+    }
+
+    @Test("Release のアプリ ID は空にしない（空だと起動時に落ちる）")
+    func releaseApplicationIdentifierIsNotEmpty() throws {
+        let value = try #require(try Self.releaseSetting("GAD_APPLICATION_IDENTIFIER"))
+        #expect(value.hasPrefix("ca-app-pub-"), "Release の GAD_APPLICATION_IDENTIFIER = \"\(value)\"")
+    }
+}
