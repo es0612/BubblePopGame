@@ -329,6 +329,13 @@ struct SettingsView: View {
             .padding(.horizontal, 20)
             .padding(.vertical, 10)
         }
+        // 広告は保護者が開く設定画面の下にだけ固定で出す（#107）。
+        // 背景がないとスクロールした中身がバナーの左右と後ろに透けるので、画面幅いっぱいの不透明な帯にする
+        .safeAreaInset(edge: .bottom) {
+            BannerAdView()
+                .frame(maxWidth: .infinity)
+                .background(Color(.systemBackground))
+        }
         .navigationTitle(NSLocalizedString("settings_title", comment: "Settings title"))
         .navigationBarTitleDisplayMode(.large)
         .toolbar {

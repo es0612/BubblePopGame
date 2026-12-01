@@ -6,6 +6,10 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		B0A7AD032F2D000000C0FFEE /* GoogleMobileAds in Frameworks */ = {isa = PBXBuildFile; productRef = B0A7AD022F2D000000C0FFEE /* GoogleMobileAds */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXContainerItemProxy section */
 		D5DF7FCF2E28B0A6002424F1 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -29,9 +33,22 @@
 		D5DF7FD82E28B0A6002424F1 /* BubblePopGameUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = BubblePopGameUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		B0A7AD042F2D000000C0FFEE /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = D5DF7FBE2E28B0A4002424F1 /* BubblePopGame */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		D5DF7FC12E28B0A4002424F1 /* BubblePopGame */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				B0A7AD042F2D000000C0FFEE /* PBXFileSystemSynchronizedBuildFileExceptionSet */,
+			);
 			path = BubblePopGame;
 			sourceTree = "<group>";
 		};
@@ -52,6 +69,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				B0A7AD032F2D000000C0FFEE /* GoogleMobileAds in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -112,6 +130,7 @@
 			);
 			name = BubblePopGame;
 			packageProductDependencies = (
+				B0A7AD022F2D000000C0FFEE /* GoogleMobileAds */,
 			);
 			productName = BubblePopGame;
 			productReference = D5DF7FBF2E28B0A4002424F1 /* BubblePopGame.app */;
@@ -195,6 +214,9 @@
 			);
 			mainGroup = D5DF7FB62E28B0A4002424F1;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				B0A7AD012F2D000000C0FFEE /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = D5DF7FC02E28B0A4002424F1 /* Products */;
 			projectDirPath = "";
@@ -399,7 +421,10 @@
 				CURRENT_PROJECT_VERSION = 55;
 				DEVELOPMENT_TEAM = UUD4WPFJTD;
 				ENABLE_PREVIEWS = YES;
+				GAD_APPLICATION_IDENTIFIER = "ca-app-pub-3940256099942544~1458002511";
+				GAD_BANNER_AD_UNIT_ID = "ca-app-pub-3940256099942544/2934735716";
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = BubblePopGame/Info.plist;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -428,7 +453,10 @@
 				CURRENT_PROJECT_VERSION = 55;
 				DEVELOPMENT_TEAM = UUD4WPFJTD;
 				ENABLE_PREVIEWS = YES;
+				GAD_APPLICATION_IDENTIFIER = "ca-app-pub-9706471521661305~5744433534";
+				GAD_BANNER_AD_UNIT_ID = "";
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = BubblePopGame/Info.plist;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -560,6 +588,25 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		B0A7AD012F2D000000C0FFEE /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/googleads/swift-package-manager-google-mobile-ads.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 13.13.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		B0A7AD022F2D000000C0FFEE /* GoogleMobileAds */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = B0A7AD012F2D000000C0FFEE /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */;
+			productName = GoogleMobileAds;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = D5DF7FB72E28B0A4002424F1 /* Project object */;
 }

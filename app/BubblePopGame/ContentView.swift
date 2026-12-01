@@ -143,6 +143,8 @@ struct ContentView: View {
         let debugOptions = DebugLaunchOptions(arguments: CommandLine.arguments)
         // --screenshot=<画面>: App Store スクショ撮影用に起動直後の画面へ直行（DEBUG専用・リリース未影響）
         if let shot = debugOptions.screenshot {
+            // ストアのスクショにテスト広告を写さない（#107）
+            BannerAdView.isSuppressedForScreenshots = true
             configureForScreenshot(shot, viewModel: viewModel)
             self.gameViewModel = viewModel
             return
