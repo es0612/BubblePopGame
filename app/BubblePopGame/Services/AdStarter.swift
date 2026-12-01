@@ -25,9 +25,14 @@ final class AdStarter {
         requestConsent: { underAge, done in
             let parameters = RequestParameters()
             parameters.isTaggedForUnderAgeOfConsent = underAge
+            let callback = MainActorCallback(done)
             ConsentInformation.shared.requestConsentInfoUpdate(with: parameters) { error in
-                let allowed = error == nil && ConsentInformation.shared.canRequestAds
-                Task { @MainActor in done(allowed) }
+                // UMP は「すべてメインスレッドで呼ぶ」決まり（UMPConsentInformation.h）なので、
+                // canRequestAds もメインに移ってから読む
+                let failed = error != nil
+                Task { @MainActor in
+                    callback.call(!failed && ConsentInformation.shared.canRequestAds)
+                }
             }
         },
         startAds: {
@@ -83,4 +88,12 @@ final class AdStarter {
             }
         }
     }
+}
+
+/// UMP の完了（メインとは限らないスレッド）から、メインアクターの完了へ渡すための箱。
+/// 中身はメインアクターでだけ呼ぶので @unchecked Sendable にしている
+private struct MainActorCallback: @unchecked Sendable {
+    private let body: (Bool) -> Void
+    init(_ body: @escaping (Bool) -> Void) { self.body = body }
+    @MainActor func call(_ value: Bool) { body(value) }
 }
