@@ -35,10 +35,13 @@ private struct BannerAdRepresentable: UIViewRepresentable {
     let adUnitID: String
 
     func makeUIView(context: Context) -> BannerView {
-        AdStarter.shared.startIfNeeded()
         let banner = BannerView(adSize: AdSizeBanner)
         banner.adUnitID = adUnitID
-        banner.load(Request())
+        // UMP の問い合わせと広告の start が終わり、読み込んでよいときだけ読み込む
+        AdStarter.shared.startIfNeeded { [weak banner] allowed in
+            guard allowed, let banner else { return }
+            banner.load(Request())
+        }
         return banner
     }
 

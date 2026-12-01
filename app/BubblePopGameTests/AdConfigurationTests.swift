@@ -44,17 +44,77 @@ struct AdConfigurationTests {
         #expect(config.coarseLocationCollectionEnabled == false)
     }
 
-    @MainActor
-    @Test("start は何度呼ばれても 1 回だけ（設定を何度開いても）")
-    func startsOnlyOnce() {
-        var count = 0
-        let starter = AdStarter { count += 1 }
+}
 
-        starter.startIfNeeded()
-        starter.startIfNeeded()
+/// #107: UMP（同意年齢未満のタグ）→ 子ども向け設定 → 広告の start の組み立て。
+/// 本物の UMP（ConsentInformation）と MobileAds.shared は呼ばず、偽物で確かめる。
+@MainActor
+@Suite("UMP と広告の start (#107)")
+struct AdStarterTests {
 
-        #expect(count == 1)
-        #expect(starter.hasStarted)
+    @Test("UMP には「同意年齢未満」のタグを付けて、1 回だけ問い合わせる")
+    func requestsConsentWithUnderAgeTag() {
+        var tags: [Bool] = []
+        let start = AdStarter.makeStart(requestConsent: { underAge, done in tags.append(underAge); done(true) },
+                                        startAds: {})
+        start { _ in }
+        #expect(tags == [true])
+    }
+
+    @Test("広告を読み込めない（canRequestAds が false）なら、広告を start しない")
+    func noAdsWhenConsentDenied() {
+        var started = 0
+        var result: Bool?
+        let start = AdStarter.makeStart(requestConsent: { _, done in done(false) }, startAds: { started += 1 })
+        start { result = $0 }
+        #expect(started == 0)
+        #expect(result == false)
+    }
+
+    @Test("読み込めるなら、広告を start してから完了を返す")
+    func startsAdsWhenAllowed() {
+        var started = 0
+        var result: Bool?
+        let start = AdStarter.makeStart(requestConsent: { _, done in done(true) }, startAds: { started += 1 })
+        start { result = $0 }
+        #expect(started == 1)
+        #expect(result == true)
+    }
+
+    @Test("設定とハイスコアを続けて開いても、問い合わせは 1 回")
+    func requestsConsentOnce() {
+        var calls = 0
+        let starter = AdStarter { done in calls += 1; done(true) }
+        var results: [Bool] = []
+        starter.startIfNeeded { results.append($0) }
+        starter.startIfNeeded { results.append($0) }
+        #expect(calls == 1)
+        #expect(results == [true, true])
+    }
+
+    @Test("問い合わせの途中で来た呼び出しも、1 回目と同じ結果を受け取る")
+    func waitersAllGetSameResult() {
+        var calls = 0
+        var pending: ((Bool) -> Void)?
+        let starter = AdStarter { done in calls += 1; pending = done }
+        var results: [Bool] = []
+        starter.startIfNeeded { results.append($0) }
+        starter.startIfNeeded { results.append($0) }
+        #expect(results.isEmpty)
+        pending?(true)
+        #expect(calls == 1)
+        #expect(results == [true, true])
+    }
+
+    @Test("失敗した後に画面を開いたら、問い合わせ直す")
+    func retriesAfterFailure() {
+        var calls = 0
+        let starter = AdStarter { done in calls += 1; done(calls >= 2) }
+        var results: [Bool] = []
+        starter.startIfNeeded { results.append($0) }
+        starter.startIfNeeded { results.append($0) }
+        #expect(calls == 2)
+        #expect(results == [false, true])
     }
 }
 
