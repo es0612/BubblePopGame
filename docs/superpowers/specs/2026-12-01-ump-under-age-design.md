@@ -18,7 +18,17 @@ Google は、EEA・英国・スイスで広告を配信するパブリッシャ�
 | `canRequestAds` | true | false |
 | 「同意を変える」入口 | NotRequired | Required |
 
-→ タグありなら同意画面は出ず、広告を読み込め、設定に「同意を変える」ボタンは要らない。AdMob に「欧州の規制」のメッセージが無くてもエラーにならない（AdMob への書き込みは不要）
+→ タグありなら同意画面は出ず、広告を読み込め、設定に「同意を変える」ボタンは要らない。
+
+**訂正（2026-12-01、最終レビューの後）**: 上の表は Google のサンプルのアプリ ID で取った結果だった。**本番のアプリ ID では、AdMob に「欧州の規制」のメッセージが無いと、UMP は日本でも EEA でも `Code=4`（no form(s) configured for the input app ID）を返した**。PO の OK を取り、AdMob に「BubblePopGame GDPR message」（英語・プライバシーポリシー https://es0612.github.io/BubblePopGame/ ・「同意しない」ボタンあり）を作って公開した。公開の直後に本番 ID で取り直した結果:
+
+| 本番 ID・タグあり | EEA | 日本 |
+| --- | --- | --- |
+| エラー | なし | なし |
+| 同意の状態 | Obtained | NotRequired |
+| 同意画面 | Unavailable | Unavailable |
+| `canRequestAds` | true | true |
+| 「同意を変える」入口 | NotRequired | NotRequired |
 
 ## 作り方（Approaches）
 - **採用: `AdStarter` の中で、広告の start の前に UMP を呼ぶ**。最初にバナーを出すときに 1 回だけ、`RequestParameters.isTaggedForUnderAgeOfConsent = true` で `requestConsentInfoUpdate` → 終わったら `canRequestAds` が true のときだけ、子ども向けの設定を入れて `MobileAds.shared.start` → バナーを読み込む
