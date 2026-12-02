@@ -33,13 +33,13 @@ Release のユニット ID が空のうちは、広告は出ない（#107 手順
 ## 提出前チェックリスト
 
 ### コード側
-- [ ] #107 手順 2: AdMob に本番の広告ユニットを作り、Release のユニット ID に入れる（AdMob への書き込みなので PO の OK の後）
+- [x] #107 手順 2: AdMob に本番の広告ユニットを作り、Release のユニット ID に入れる（2026-12-02、PO の OK の後。バナー「設定とハイスコアのバナー」= `ca-app-pub-9706471521661305/3104318552`）
 - [ ] #94 (a)
 - [ ] 提出するビルドの番号と、そのビルド元 commit を TestFlight で確かめてから、上の表に書く
 
 ### App Store Connect 側（`asc-submission-prep` で実施）
 - [ ] #107 の残り: サブタイトル（今は「広告なし」と書いてある）・スクショ見出し・説明文・プライバシーポリシー・「App のプライバシー」申告・年齢制限の「広告」を更新する
-- [ ] デベロッパー URL を `es0612.github.io` 配下に変える
+- [ ] デベロッパー URL を `es0612.github.io` 配下に変える（2026-12-02 に AdMob の `/verify` で確認: 今の sellerUrl は `note.com/es0612swift` で app-ads.txt を置けず、アプリは「要審査・広告配信を制限」。変えた後に AdMob の「アップデートを確認」を押す）
 - [ ] 年齢制限: 未回答の質問がないか、ウィザードを開いて確かめる
 - [ ] プロモーション用テキストが空になっていないか読む
 - [ ] 👤 TestFlight の実機で、下の「手動確認」を行う
@@ -53,7 +53,8 @@ Release のユニット ID が空のうちは、広告は出ない（#107 手順
 
 ### 1.1.3 の変更分
 
-- [ ] 設定とハイスコアを開いても落ちない。26.4 以上の iPhone で、Mac の Console に `RegulatoryCheck` の行が出て、エラーではない（#115。この Mac の Xcode に Apple アカウントが無く、実機向けのビルドで確かめられていない）
+- [x] 26.4 以上の iPhone で、規制の判定がエラーにならない（#115。2026-12-02 に `ios-device-check` で iPhone 16 Pro / iOS 27.2.1 → `notRegulated`）
+- [ ] TestFlight の 1.1.3 で、設定とハイスコアに本番のバナーが出る（広告ユニットの作成から配信まで 1 時間ほどかかることがある。AdMob のアプリは app-ads.txt の不一致で「配信を制限」中なので、出ない・少ないことがある）
 - [ ] Sandbox Apple Account の Age Assurance（Settings > Developer > Sandbox Apple Account > Manage > Age Assurance）で規制ありにすると、バナーが出ない（#115）
 - [ ] 機内モードで設定を開いても落ちず、通信を戻した次の起動で広告が出る（#114）
 - [ ] 👂 #92: BGM と効果音の確認（build 63 以降で）
