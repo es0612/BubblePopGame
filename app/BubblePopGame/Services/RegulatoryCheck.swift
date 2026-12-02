@@ -11,6 +11,7 @@
 //
 
 import DeclaredAgeRange
+import os
 
 /// 規制の判定の結果
 enum RegulatoryStatus: Equatable {
@@ -23,6 +24,9 @@ enum RegulatoryStatus: Equatable {
 }
 
 enum RegulatoryCheck {
+    /// Release でも端末に残るログ（.notice 以上）。判定のエラーで黙って広告が出ていないかを、実機の Console で読むため
+    private static let logger = Logger(subsystem: "com.asapapalab.BubblePopGame", category: "RegulatoryCheck")
+
     /// 規制の件数を結果に写す。nil は判定できなかったとき
     static func status(featureCount: Int?) -> RegulatoryStatus {
         guard let featureCount else { return .unknown }
@@ -41,10 +45,10 @@ enum RegulatoryCheck {
             do {
                 let features = try await AgeRangeService.shared.requiredRegulatoryFeatures
                 let result = status(featureCount: features.count)
-                debugLog("規制の判定: \(features) → \(result)")
+                logger.notice("規制の判定: \(features.count, privacy: .public) 件 → \(String(describing: result), privacy: .public)")
                 completion(result)
             } catch {
-                debugLog("規制の判定: エラー \(error) → unknown")
+                logger.error("規制の判定: エラー \(String(describing: error), privacy: .public) → unknown")
                 completion(.unknown)
             }
         }
