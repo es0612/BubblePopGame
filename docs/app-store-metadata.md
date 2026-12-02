@@ -10,9 +10,11 @@
 > ※ 当初の「Bubble Pop Game」「BubblePopGame」はどちらも他アプリが使用中で ASC に登録不可だったため、一意な「Bubble Pop: Relax & Focus」を採用（2026-05-31 ASC 登録時に確定）。App Store のアプリ名は全世界で一意。
 
 ### サブタイトル
-- **日本語**: 広告なし。泡をタップする暇つぶし（1.1.2 から。#78）
-- **英語**: Family tap game, no ads（1.1.2 から。#78）
-- **文字数**: 日本語 16文字、英語 23文字（30文字制限内）
+- **日本語**: ゲーム中は広告なし。泡をタップする暇つぶし（1.1.3 から。#107）
+- **英語**: Tap game: no ads during play（1.1.3 から。#107）
+- **文字数**: 日本語 21文字、英語 28文字（30文字制限内）
+> ※ 1.1.3 で設定とハイスコアの画面に AdMob のバナーを入れたため、「広告なし」を「ゲーム中は広告なし」に変えた（PO が 2026-12-02 に方向を選択）。遊んでいる画面には広告を出さない（#110）ので事実どおり。en は 30 字に収めるため `Family` を外した（`family` は名前・説明文に残る）
+> ※ 1.1.2 は ja「広告なし。泡をタップする暇つぶし」/ en「Family tap game, no ads」（#78）
 > ※ en は当初「Calm tap game for kids, no ads」だったが、“For Kids” はガイドライン 2.3.8 でキッズカテゴリ専用の語のため差し替えた（2026-11-03 の最終レビューで指摘、原文を確認）
 > ※ 1.1.1 までは ja「美しいシャボン玉で楽しむリラックスゲーム」/ en「Relaxing soap bubble game」
 > ※ 旧英語サブタイトル「Relaxing game with beautiful soap bubbles」は 37 文字で 30 字制限超過だったため短縮（25 文字）。
@@ -29,7 +31,12 @@
 ### 価格設定
 - **価格**: 無料
 - **アプリ内購入**: なし
-- **広告**: なし
+- **広告**: あり（1.1.3 から。設定とハイスコアの画面の下に AdMob のバナー。ゲーム中は出さない。子ども向けの扱い `ageRestrictedTreatment = .child`・`maxAdContentRating = .general`。#107）
+
+### URL（マーケティング URL・サポート URL、ja / en とも）
+- **1.1.3 から**: `https://es0612.github.io/BubblePopGame/`
+- **1.1.2 まで**: `https://note.com/es0612swift`
+> ※ AdMob は App Store の「ウェブサイト」（iTunes lookup の `sellerUrl`）のドメイン直下の `/app-ads.txt` を読む。note.com には置けず、AdMob の確認画面で「app-ads.txt の不一致・広告配信を制限」になっていた（2026-12-02）。`https://es0612.github.io/app-ads.txt` に正しい行がある。LeafTimer#231 と同じ直し方（両方の URL を同じ値にそろえる）
 
 ---
 
@@ -94,7 +101,7 @@
 このアプリは誰もが楽しめるよう設計されています。VoiceOverによる音声ガイド、文字サイズ調整など、障害をお持ちの方も安心してご利用いただけます。
 
 プライバシー
-ユーザーデータは全てデバイス内にローカル保存され、外部サーバーへの送信は一切行いません。安心してお楽しみください。
+スコアや設定はデバイスの中にだけ保存し、外部には送りません。広告は設定画面とハイスコア画面の下にだけ表示し、遊んでいる間は表示しません。広告は子ども向けの設定（パーソナライズなし）で配信しています。
 
 シンプルながらも奥深い、心温まるシャボン玉の世界をお楽しみください！
 ```
@@ -156,7 +163,7 @@ Accessibility
 This app is designed for everyone to enjoy. With VoiceOver audio guidance, text size adjustment, and more, users with disabilities can use it with confidence.
 
 Privacy
-All user data is stored locally on your device, with no transmission to external servers. Enjoy with peace of mind.
+Scores and settings are stored only on your device and are never sent anywhere. A banner ad appears only at the bottom of the Settings and High Scores screens, never during play. Ads are served with child-directed settings (no personalized ads).
 
 Experience the simple yet profound, heartwarming world of soap bubbles!
 ```
@@ -239,14 +246,14 @@ toddler,baby,numbers,count,stress relief,fidget,time killer,casual,soap,chill,qu
 | 順 | 画面 | ja | en |
 | --- | --- | --- | --- |
 | 1 | ゲーム中（ノーマル、プレイ途中の状態を注入） | タップでぱちん！シャボン玉 | Tap to pop the bubbles! |
-| 2 | ゲーム中（数字モード、プレイ途中の状態を注入） | 広告なし。親子で安心して遊べる | No ads. Fun for families |
+| 2 | ゲーム中（数字モード、プレイ途中の状態を注入） | ゲーム中は広告なし。親子で遊べる | No ads in play. Family fun |
 | 3 | リザルト | 30秒で気分転換 | A 30-second break to refresh |
 | 4 | メニュー | BGMで癒しのひととき | Relax with calming music |
 | 5 | 設定 | 時間も数も好みに調整 | Adjust time and bubbles |
 
 - サイズ: iPhone 6.9"（1290×2796）/ 6.5"（1242×2688）/ iPad 13"（2064×2752）。`TARGETED_DEVICE_FAMILY = "1,2"` なので iPad も必須
 - en ロケールには en の画面・en の見出しの画像を入れる（1.1.1 までは ja の画像を共有していた）
-- 見出しに絵文字を入れない。アプリにない機能を書かない（「広告なし」は広告 SDK 0 件を 2026-11-03 に grep で確認）
+- 見出しに絵文字を入れない。アプリにない機能を書かない（1.1.2 の「広告なし」は 1.1.3 で広告を入れたため「ゲーム中は広告なし」に変えた。#107）
 
 ---
 

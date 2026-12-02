@@ -1,9 +1,9 @@
 # プライバシーポリシー / Privacy Policy
 
-**最終更新日 / Last Updated**: 2025年8月20日 / August 20, 2025
+**最終更新日 / Last Updated**: 2026年12月2日 / December 2, 2026（1.1.3 で広告を入れたため改定 / revised for ads in 1.1.3）
 
 > 📢 **公開版（App Store Connect に登録する URL）**: https://es0612.github.io/BubblePopGame/
-> （`gh-pages` ブランチの `index.html` で配信。この md は repo 内ソース。内容を変えたら HTML も更新すること。両者とも「データ収集なし／ローカル保存のみ」で整合済み）
+> （`gh-pages` ブランチの `index.html` で配信。この md は repo 内ソース。内容を変えたら HTML も更新すること。1.1.3 で広告を入れたため、md を先に改定した。HTML の更新は 1.1.3 の提出に合わせて行う。#107）
 
 ---
 
@@ -15,12 +15,14 @@
 
 #### 1. 情報の収集
 
-**本アプリは、ユーザーの個人情報を一切収集いたしません。**
+**本アプリ（開発者）は、ユーザーの個人情報を収集いたしません。**
 
-具体的には、以下の情報は収集されません：
+ただし、広告を表示するため、広告 SDK（Google Mobile Ads SDK）が端末の情報を Google に送ります（「7. 広告・課金」を参照）。
+
+開発者が収集しない情報：
 - 氏名、住所、電話番号、メールアドレス等の個人識別情報
-- デバイス固有の識別情報（UDID、広告ID等）
-- 位置情報
+- 広告ID（IDFA）：取得の許可を求めません（App Tracking Transparency のダイアログを表示しません）
+- 正確な位置情報
 - 連絡先情報
 - 写真や動画
 - その他一切の個人情報
@@ -36,15 +38,15 @@
 
 これらのデータは全て：
 - ユーザーのデバイス内にのみ保存
-- 外部サーバーへの送信は一切なし
+- 外部サーバーへの送信はなし（広告の表示は「7. 広告・課金」を参照）
 - Apple標準のSwiftDataフレームワークを使用
 - iOSのサンドボックス内で安全に管理
 
 #### 3. データの共有
 
-**本アプリは、いかなるデータも第三者と共有いたしません。**
+**ゲームの記録や設定を第三者と共有することはありません。**
 
-- 広告ネットワークとの連携なし
+- 広告ネットワーク：Google AdMob を使って広告を表示します（「7. 広告・課金」を参照）
 - 分析ツールとの連携なし
 - SNS連携機能なし
 - クラウド同期機能なし
@@ -78,16 +80,30 @@
 
 #### 7. 広告・課金
 
+**広告**
+
+本アプリは Google AdMob（Google Mobile Ads SDK）を使い、設定画面とハイスコア画面の下にバナー広告を表示します。ゲームで遊んでいる画面には広告を表示しません。
+
+- 子ども向けの扱い（child-directed treatment）で広告を依頼し、パーソナライズ広告（行動履歴や興味関心に基づく広告）は配信されません
+- 広告の内容は、すべての年齢向け（General Audiences）に限定しています
+- 広告ID（IDFA）の取得の許可は求めません（App Tracking Transparency のダイアログを表示しません）
+- 広告の配信に必要な端末の情報（端末の種類、OS のバージョン、ネットワークの状態、IP アドレス、おおよその位置など）が、広告 SDK を通じて Google のサーバーに送られます。これは Google Mobile Ads SDK の標準的な動作です
+- 欧州などで同意の確認が必要な地域向けに、Google User Messaging Platform を組み込んでいます。利用者を「同意年齢未満」として扱うため、同意の画面は表示しません
+- 法令で年齢に応じた対応が求められる地域（iOS が報告する地域）では、広告を表示しません
+
+Google による広告配信時のデータの取り扱いは、Google のプライバシーポリシー（https://policies.google.com/privacy ）をご覧ください。
+
+**課金**
+
 本アプリには以下の要素は含まれません：
 
-- 広告表示機能
 - アプリ内購入機能
 - 有料コンテンツ
 - サブスクリプション機能
 
 #### 8. 児童のプライバシー
 
-本アプリは4歳以上の全年齢を対象としており、13歳未満の児童からも個人情報を収集いたしません。保護者の方も安心してお子様にご利用いただけます。
+本アプリは4歳以上の全年齢を対象としており、開発者は13歳未満の児童からも個人情報を収集いたしません。広告は子ども向けの扱い（パーソナライズなし・すべての年齢向けの内容）で配信し、ゲームで遊んでいる画面には表示しません。
 
 #### 9. セキュリティ
 
@@ -95,7 +111,7 @@
 
 - 全データはデバイス内のみで処理
 - iOS標準のサンドボックス内で隔離
-- ネットワーク通信なし（初回のApp Store ダウンロード後）
+- ネットワーク通信は広告の表示のときだけ（ゲームの記録や設定は送りません）
 - 暗号化はiOSの標準機能に依存
 
 #### 10. プライバシーポリシーの変更
@@ -124,12 +140,14 @@ This privacy policy applies to the "Bubble Pop Game" app (hereinafter referred t
 
 #### 1. Information Collection
 
-**The App does not collect any personal information from users.**
+**The App (the developer) does not collect personal information from users.**
 
-Specifically, the following information is NOT collected:
+However, to show ads, the ad SDK (Google Mobile Ads SDK) sends device information to Google (see "7. Advertising & Purchases").
+
+Information the developer does NOT collect:
 - Personal identification information (name, address, phone number, email address, etc.)
-- Device-specific identification information (UDID, advertising ID, etc.)
-- Location information
+- Advertising identifier (IDFA): the App does not ask for permission (no App Tracking Transparency prompt)
+- Precise location
 - Contact information
 - Photos or videos
 - Any other personal information
@@ -145,15 +163,15 @@ The App generates and stores the following data:
 
 All this data is:
 - Stored only on the user's device
-- Never transmitted to external servers
+- Never transmitted to external servers (for ads, see "7. Advertising & Purchases")
 - Managed using Apple's standard SwiftData framework
 - Securely handled within iOS sandbox
 
 #### 3. Data Sharing
 
-**The App does not share any data with third parties.**
+**The App does not share your game records or settings with third parties.**
 
-- No advertising network integration
+- Advertising network: the App uses Google AdMob to show ads (see "7. Advertising & Purchases")
 - No analytics tool integration
 - No social media integration features
 - No cloud synchronization features
@@ -187,16 +205,30 @@ The App's audio and haptic feedback features:
 
 #### 7. Advertising & Purchases
 
+**Advertising**
+
+The App uses Google AdMob (Google Mobile Ads SDK) to show a banner ad at the bottom of the Settings and High Scores screens. No ads are shown while you play.
+
+- Ads are requested with child-directed treatment, so personalized ads (based on behavior or interests) are not served
+- Ad content is limited to General Audiences
+- The App does not ask for permission to use the advertising identifier (IDFA) and shows no App Tracking Transparency prompt
+- Device information needed to serve ads (device type, OS version, network status, IP address, approximate location, etc.) is sent to Google's servers through the ad SDK. This is the standard behavior of the Google Mobile Ads SDK
+- For regions that require consent (such as Europe), the App includes Google User Messaging Platform. Users are treated as under the age of consent, so no consent form is shown
+- In regions where the law requires age-based measures (as reported by iOS), the App shows no ads
+
+For how Google handles data when serving ads, see Google's Privacy Policy (https://policies.google.com/privacy ).
+
+**Purchases**
+
 The App does not include:
 
-- Advertising display functionality
 - In-app purchase functionality
 - Paid content
 - Subscription functionality
 
 #### 8. Children's Privacy
 
-The App is designed for ages 4+ and does not collect personal information from children under 13. Parents can confidently allow their children to use the app.
+The App is designed for ages 4+, and the developer does not collect personal information from children under 13. Ads are served with child-directed treatment (no personalized ads, General Audiences content only) and are never shown while playing.
 
 #### 9. Security
 
@@ -204,7 +236,7 @@ Regarding data security:
 
 - All data is processed only on the device
 - Isolated within iOS standard sandbox
-- No network communication (after initial App Store download)
+- Network communication only to show ads (game records and settings are never sent)
 - Encryption relies on iOS standard functionality
 
 #### 10. Privacy Policy Changes

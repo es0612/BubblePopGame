@@ -28,14 +28,14 @@ CANVASES = {
 JOBS = {
     "ja": [
         ("game",          "タップでぱちん！シャボン玉"),
-        ("game-numbered", "広告なし。親子で安心して遊べる"),
+        ("game-numbered", "ゲーム中は広告なし。親子で遊べる"),
         ("result",        "30秒で気分転換"),
         ("menu",          "BGMで癒しのひととき"),
         ("settings",      "時間も数も好みに調整"),
     ],
     "en": [
         ("game",          "Tap to pop the bubbles!"),
-        ("game-numbered", "No ads. Fun for families"),
+        ("game-numbered", "No ads in play. Family fun"),
         ("result",        "A 30-second break to refresh"),
         ("menu",          "Relax with calming music"),
         ("settings",      "Adjust time and bubbles"),
