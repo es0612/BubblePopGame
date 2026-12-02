@@ -46,39 +46,142 @@ struct AdConfigurationTests {
 
 }
 
-/// #107: UMP（同意年齢未満のタグ）→ 子ども向け設定 → 広告の start の組み立て。
-/// 本物の UMP（ConsentInformation）と MobileAds.shared は呼ばず、偽物で確かめる。
+/// #107・#115・#114: 規制の判定 → UMP（同意年齢未満のタグ）→ 広告の start の組み立てと、10 秒の打ち切り。
+/// 本物の AgeRangeService・UMP（ConsentInformation）・MobileAds.shared は呼ばず、偽物で確かめる。
 @MainActor
 @Suite("UMP と広告の start (#107)")
 struct AdStarterTests {
 
+    /// 呼ばれた順の記録と、偽物の答え。答えが nil の段は完了を呼ばず、pending に取っておく
+    @MainActor final class Recorder {
+        var events: [String] = []
+        var underAgeTags: [Bool] = []
+        var regulations: [RegulatoryStatus?] = [.notRegulated]
+        var consent: Bool? = true
+        var timeoutSeconds: TimeInterval?
+        var fireTimeout: (() -> Void)?
+        var pendingRegulation: ((RegulatoryStatus) -> Void)?
+        var pendingConsent: ((Bool) -> Void)?
+
+        func makeStart() -> AdStarter.Start {
+            AdStarter.makeStart(
+                checkRegulation: { done in
+                    self.events.append("regulation")
+                    let answer = self.regulations.count > 1 ? self.regulations.removeFirst() : self.regulations[0]
+                    if let answer { done(answer) } else { self.pendingRegulation = done }
+                },
+                requestConsent: { underAge, done in
+                    self.events.append("consent")
+                    self.underAgeTags.append(underAge)
+                    if let consent = self.consent { done(consent) } else { self.pendingConsent = done }
+                },
+                startAds: { self.events.append("startAds") },
+                scheduleTimeout: { seconds, fire in
+                    self.timeoutSeconds = seconds
+                    self.fireTimeout = fire
+                }
+            )
+        }
+
+        /// start を 1 回走らせ、完了を events に記録する
+        func run() {
+            makeStart()({ self.events.append("done:\($0)") })
+        }
+    }
+
     @Test("UMP には「同意年齢未満」のタグを付けて、1 回だけ問い合わせる")
     func requestsConsentWithUnderAgeTag() {
-        var tags: [Bool] = []
-        let start = AdStarter.makeStart(requestConsent: { underAge, done in tags.append(underAge); done(true) },
-                                        startAds: {})
-        start { _ in }
-        #expect(tags == [true])
+        let rec = Recorder()
+        rec.run()
+        #expect(rec.underAgeTags == [true])
     }
 
     @Test("広告を読み込めない（canRequestAds が false）なら、広告を start しない")
     func noAdsWhenConsentDenied() {
-        var started = 0
-        var result: Bool?
-        let start = AdStarter.makeStart(requestConsent: { _, done in done(false) }, startAds: { started += 1 })
-        start { result = $0 }
-        #expect(started == 0)
-        #expect(result == false)
+        let rec = Recorder()
+        rec.consent = false
+        rec.run()
+        #expect(rec.events == ["regulation", "consent", "done:false"])
     }
 
-    @Test("読み込めるなら、広告を start してから完了を返す")
+    @Test("規制の判定 → UMP → 広告の start → 完了、の順に呼ぶ (#114)")
     func startsAdsWhenAllowed() {
-        var started = 0
-        var result: Bool?
-        let start = AdStarter.makeStart(requestConsent: { _, done in done(true) }, startAds: { started += 1 })
-        start { result = $0 }
-        #expect(started == 1)
-        #expect(result == true)
+        let rec = Recorder()
+        rec.run()
+        #expect(rec.events == ["regulation", "consent", "startAds", "done:true"])
+    }
+
+    @Test("規制ありなら、UMP にも問い合わせず、広告も start しない (#115)")
+    func regulatedSkipsConsentAndAds() {
+        let rec = Recorder()
+        rec.regulations = [.regulated]
+        rec.run()
+        #expect(rec.events == ["regulation", "done:false"])
+    }
+
+    @Test("規制を判定できないときは、今までどおり広告を出す (#115)")
+    func unknownRegulationStillShowsAds() {
+        let rec = Recorder()
+        rec.regulations = [.unknown]
+        rec.run()
+        #expect(rec.events == ["regulation", "consent", "startAds", "done:true"])
+    }
+
+    @Test("UMP の完了が来なければ、打ち切って false を返す (#114)")
+    func timeoutWhenConsentNeverCompletes() {
+        let rec = Recorder()
+        rec.consent = nil
+        rec.run()
+        rec.fireTimeout?()
+        #expect(rec.events == ["regulation", "consent", "done:false"])
+    }
+
+    @Test("打ち切った後に UMP の完了が届いても、広告の start も 2 回目の完了も無い")
+    func lateConsentAfterTimeoutIsIgnored() {
+        let rec = Recorder()
+        rec.consent = nil
+        rec.run()
+        rec.fireTimeout?()
+        rec.pendingConsent?(true)
+        #expect(rec.events == ["regulation", "consent", "done:false"])
+    }
+
+    @Test("判定の完了が打ち切りより遅ければ、UMP には問い合わせない")
+    func lateRegulationAfterTimeoutSkipsConsent() {
+        let rec = Recorder()
+        rec.regulations = [nil]
+        rec.run()
+        rec.fireTimeout?()
+        rec.pendingRegulation?(.notRegulated)
+        #expect(rec.events == ["regulation", "done:false"])
+    }
+
+    @Test("完了した後に打ち切りの時間が来ても、何も起きない")
+    func timeoutAfterCompletionDoesNothing() {
+        let rec = Recorder()
+        rec.run()
+        rec.fireTimeout?()
+        #expect(rec.events == ["regulation", "consent", "startAds", "done:true"])
+    }
+
+    @Test("打ち切りは 10 秒")
+    func timeoutIsTenSeconds() {
+        let rec = Recorder()
+        rec.run()
+        #expect(rec.timeoutSeconds == 10)
+    }
+
+    @Test("規制ありで止まった後、次に開いたときにもう一度判定する")
+    func regulatedIsCheckedAgainOnNextOpen() {
+        let rec = Recorder()
+        rec.regulations = [.regulated, .notRegulated]
+        let starter = AdStarter(start: rec.makeStart())
+        var results: [Bool] = []
+        starter.startIfNeeded { results.append($0) }
+        starter.startIfNeeded { results.append($0) }
+        #expect(results == [false, true])
+        #expect(rec.events.filter { $0 == "regulation" }.count == 2)
+        #expect(rec.events.filter { $0 == "startAds" }.count == 1)
     }
 
     @Test("設定とハイスコアを続けて開いても、問い合わせは 1 回")

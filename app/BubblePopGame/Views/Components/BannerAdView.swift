@@ -6,7 +6,8 @@
 //  - ユニット ID が空なら何も描かない（本番のユニットを作る前の Release）。
 //    アプリ ID は空にできない（SDK が起動時に落ちる。AdConfiguration.swift を参照）
 //  - ストアのスクショを撮るとき（DEBUG の --screenshot）は描かない
-//  - SDK の start は、最初にバナーを描くときに 1 回だけ（AdStarter）
+//  - SDK の start は、最初にバナーを描くときに AdStarter が行う。読み込めたら以後は呼ばず、
+//    だめなら次に開いたときに問い合わせ直す
 //
 
 import SwiftUI
