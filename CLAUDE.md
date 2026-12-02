@@ -47,7 +47,7 @@ xcrun simctl list devices available | grep -E "iPhone|iPad"
 ```
 `name=iPhone 17 Pro` は、同じ名前のシミュレータが 5 台あるこの環境で、ときどき「Unable to find a device matching the provided destination specifier」（rc=70、テストは 1 件も走らない）になる（2026-12-02 に 1 回。直前まで同じ指定で通っていた）。出たら上の一覧の ID で `-destination 'platform=iOS Simulator,id=<ID>'` と指定し直す。rc=70 をテストの失敗と読まない
 
-⚠️ **使い捨ての検証（プローブ）を background で走らせるときは、`timeout 900 xcodebuild ...` のように時間の上限を付ける**。2026-12-02 に `requiredRegulatoryFeatures` を呼ぶプローブが、シミュレータにアプリの起動を拒まれた（`RequestDenied`）まま 2 時間半止まり、PO に「タスク時間かかるね」と言われるまで気づかなかった
+⚠️ **使い捨ての検証（プローブ）を background で走らせるときは、`perl -e 'alarm shift; exec @ARGV' 900 xcodebuild ...` のように時間の上限を付ける**（macOS には `timeout` コマンドが無く、`command not found` で rc=127 になる。上限で止まると rc=142）。2026-12-02 に `requiredRegulatoryFeatures` を呼ぶプローブが、シミュレータにアプリの起動を拒まれた（`RequestDenied`）まま 2 時間半止まり、PO に「タスク時間かかるね」と言われるまで気づかなかった
 iPhone 16 系は存在しない環境がある（iPhone 17 系 / iPad Pro が主）。Release ビルドを実機向け (`-destination 'generic/platform=iOS'`) で実行すると Provisioning Profile が必要で失敗するため、検証は基本シミュレータ向けで行うこと。
 
 ### SwiftTesting のテスト結果確認
@@ -149,7 +149,7 @@ app/BubblePopGame/
 - ✅ **規制地域（テキサス州法 SB 2420 など）では広告を start しない**（#115、2026-12-02 の PO の判断）。`RegulatoryCheck` が `requiredRegulatoryFeatures`（iOS 26.4 以上）を読み、1 つ以上なら UMP にも問い合わせない。判定できない（26.4 未満・エラー）ときは出す。設計は `docs/superpowers/specs/2026-12-02-regulated-region-no-ads-design.md`
 - ⚠️ **アプリに entitlement（`app/BubblePopGame.entitlements`、Declared Age Range）が入った**。App ID への capability の追加は 2026-12-02 に Apple Developer の画面で行った（Xcode Cloud の build 64 で署名から TestFlight まで成功）
   - シミュレータ向けのビルドは ad-hoc 署名なので、`codesign -d --entitlements -` には何も出ない。入ったかは `strings -a <App>.app/<App> | grep -A1 declared-age-range` か、`Intermediates.noindex/.../BubblePopGame.app-Simulated.xcent` で確かめる
-  - **この Mac の Xcode には Apple アカウントが無い**ので、entitlement 入りのアプリを実機向けにビルドできない（`No Accounts` と「profile doesn't include the Declared Age Range capability」）。`ios-device-check` の実機の確認は、PO が Xcode の Settings > Accounts にサインインするまで使えない
+  - entitlement 入りのアプリを実機向けにビルドするには、Xcode の Settings > Accounts にサインインが要る（無いと `No Accounts` と「profile doesn't include the Declared Age Range capability」で止まる）。2026-12-02 に PO がサインインし、`ios-device-check` で iPhone 16 Pro（iOS 27.2.1）の判定が `notRegulated` を返す（エラーにも異常終了にもならない）ことを確かめた
   - 判定の結果とエラーは `Logger`（subsystem `com.asapapalab.BubblePopGame`、category `RegulatoryCheck`）で Release でも端末に残る。実機の確認は Mac の Console で読む
 - ⚠️ **広告 SDK と UMP は、本番の ID で一度は動かす**。Google のサンプル ID にはアカウント側の設定が揃っているので、不足が隠れる。本番のアプリ ID では、AdMob の「欧州の規制」にメッセージが無いと、UMP は日本でも EEA でも `Code=4（no form(s) configured）` を返した（2026-12-01、メッセージを公開して解消）。確かめ方は、使い捨ての worktree で UMP を呼ぶテストを書き、`GAD_APPLICATION_IDENTIFIER=<本番 ID>` をコマンドラインで渡して流す
 - 子ども向けなので、UMP は全員に `isTaggedForUnderAgeOfConsent = true` を付け、同意画面を出さない（PO 判断。タグありなら `canRequestAds` は true・「同意を変える」入口は不要、を本番 ID で確認）。設計は `docs/superpowers/specs/2026-12-01-admob-banner-design.md` と `…-ump-under-age-design.md`
