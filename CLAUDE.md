@@ -23,7 +23,8 @@ xcodebuild -project app/BubblePopGame.xcodeproj -scheme BubblePopGame -configura
 xcodebuild test -project app/BubblePopGame.xcodeproj -scheme BubblePopGame -destination 'platform=iOS Simulator,name=iPhone 17 Pro' -only-testing:BubblePopGameTests
 
 # Release ビルド（シミュレータ向け、警告検出に有用）
-xcodebuild build -project app/BubblePopGame.xcodeproj -scheme BubblePopGame -configuration Release -sdk iphonesimulator -destination 'platform=iOS Simulator,name=iPhone 17 Pro'
+# -sdk iphonesimulator と name 指定を組み合わせると「Unable to find a device」で rc=70 になった（2026-12-02）
+xcodebuild build -project app/BubblePopGame.xcodeproj -scheme BubblePopGame -configuration Release -destination 'generic/platform=iOS Simulator'
 
 # クリーンビルド
 xcodebuild clean -project app/BubblePopGame.xcodeproj -scheme BubblePopGame
@@ -44,6 +45,9 @@ UITest は起動コストが高く flaky なため毎回 CI からは除外し�
 ```bash
 xcrun simctl list devices available | grep -E "iPhone|iPad"
 ```
+`name=iPhone 17 Pro` は、同じ名前のシミュレータが 5 台あるこの環境で、ときどき「Unable to find a device matching the provided destination specifier」（rc=70、テストは 1 件も走らない）になる（2026-12-02 に 1 回。直前まで同じ指定で通っていた）。出たら上の一覧の ID で `-destination 'platform=iOS Simulator,id=<ID>'` と指定し直す。rc=70 をテストの失敗と読まない
+
+⚠️ **使い捨ての検証（プローブ）を background で走らせるときは、`timeout 900 xcodebuild ...` のように時間の上限を付ける**。2026-12-02 に `requiredRegulatoryFeatures` を呼ぶプローブが、シミュレータにアプリの起動を拒まれた（`RequestDenied`）まま 2 時間半止まり、PO に「タスク時間かかるね」と言われるまで気づかなかった
 iPhone 16 系は存在しない環境がある（iPhone 17 系 / iPad Pro が主）。Release ビルドを実機向け (`-destination 'generic/platform=iOS'`) で実行すると Provisioning Profile が必要で失敗するため、検証は基本シミュレータ向けで行うこと。
 
 ### SwiftTesting のテスト結果確認
@@ -141,7 +145,12 @@ app/BubblePopGame/
 
 ### 広告（AdMob・UMP）
 
-- ⚠️ **Google Mobile Ads SDK 13.13 は、`GADApplicationIdentifier` が空だと start を呼ばなくても起動時に落ちる**。Release のアプリ ID は AdMob の本番の値にし、空にしてよいのはユニット ID だけ（空なら広告を出さない）。`ReleaseAdIdentifierTests` が pbxproj を読んで守っている（2026-12-01 #107）
+- ⚠️ **Google Mobile Ads SDK 13.13 は、`GADApplicationIdentifier` が空だと start を呼ばなくても起動時に落ちる**。Release のアプリ ID は AdMob の本番の値にし、空にしてよいのはユニット ID だけ（空なら広告を出さない）。`ReleaseAdIdentifierTests` が pbxproj を読んで守っている（2026-12-01 #107）。Xcode Cloud のテスト用マシンにはリポのファイルが無いので、そこでは `.enabled(if:)` で飛ばす（#116。読もうとして Test - iOS が落ち、1.1.3 が 1 日 TestFlight に届かなかった）。**テストからリポのファイル（`#filePath` から辿るパス）を読むときは、Xcode Cloud では読めない前提で書く**
+- ✅ **規制地域（テキサス州法 SB 2420 など）では広告を start しない**（#115、2026-12-02 の PO の判断）。`RegulatoryCheck` が `requiredRegulatoryFeatures`（iOS 26.4 以上）を読み、1 つ以上なら UMP にも問い合わせない。判定できない（26.4 未満・エラー）ときは出す。設計は `docs/superpowers/specs/2026-12-02-regulated-region-no-ads-design.md`
+- ⚠️ **アプリに entitlement（`app/BubblePopGame.entitlements`、Declared Age Range）が入った**。App ID への capability の追加は 2026-12-02 に Apple Developer の画面で行った（Xcode Cloud の build 64 で署名から TestFlight まで成功）
+  - シミュレータ向けのビルドは ad-hoc 署名なので、`codesign -d --entitlements -` には何も出ない。入ったかは `strings -a <App>.app/<App> | grep -A1 declared-age-range` か、`Intermediates.noindex/.../BubblePopGame.app-Simulated.xcent` で確かめる
+  - **この Mac の Xcode には Apple アカウントが無い**ので、entitlement 入りのアプリを実機向けにビルドできない（`No Accounts` と「profile doesn't include the Declared Age Range capability」）。`ios-device-check` の実機の確認は、PO が Xcode の Settings > Accounts にサインインするまで使えない
+  - 判定の結果とエラーは `Logger`（subsystem `com.asapapalab.BubblePopGame`、category `RegulatoryCheck`）で Release でも端末に残る。実機の確認は Mac の Console で読む
 - ⚠️ **広告 SDK と UMP は、本番の ID で一度は動かす**。Google のサンプル ID にはアカウント側の設定が揃っているので、不足が隠れる。本番のアプリ ID では、AdMob の「欧州の規制」にメッセージが無いと、UMP は日本でも EEA でも `Code=4（no form(s) configured）` を返した（2026-12-01、メッセージを公開して解消）。確かめ方は、使い捨ての worktree で UMP を呼ぶテストを書き、`GAD_APPLICATION_IDENTIFIER=<本番 ID>` をコマンドラインで渡して流す
 - 子ども向けなので、UMP は全員に `isTaggedForUnderAgeOfConsent = true` を付け、同意画面を出さない（PO 判断。タグありなら `canRequestAds` は true・「同意を変える」入口は不要、を本番 ID で確認）。設計は `docs/superpowers/specs/2026-12-01-admob-banner-design.md` と `…-ump-under-age-design.md`
 
@@ -177,7 +186,7 @@ app/BubblePopGame/
 - ⚠️ **説明文の doc と live の差を「体裁の違い」で片付けない**。v1.1 では体裁の差（`【】`・`•`）に紛れて「制限時間 15 秒〜」という事実の誤り（コードは `30...180`）が live に残っていた。中身の差はコードを grep して、どちらが正しいかを確かめる（体裁の差は #54 で live を正本にして doc に取り込んだ）。✅ 一致しているかは目視でなく SHA-256 で確認する。ブラウザ側は `javascript_tool` で `[name=description]` の値を `crypto.subtle.digest('SHA-256', …)` に通し、doc 側はコードブロックを抜き出して同じく SHA-256 を取って比べる（#54/#60 で実施。1 文字の差も検出できる）
 - ⚠️ **リリースタグは提出したビルドのビルド元 commit に打つ**。Xcode Cloud の手動ビルドは、ビルドした時点の main の commit を使う（v1.1 build 46 = `03e7ca3`）。その後の docs PR マージで main の先頭はずれるため、`git tag -a v1.1 03e7ca3` のように commit を明示する
 - ⚠️ **審査を通ってタグを打ったら、同じ日のうちに `MARKETING_VERSION` を次のパッチに上げる PR を出す**。Xcode Cloud の `Default` ワークフローは main の変更でアーカイブ → ASC へアップロードするため、据え置くと docs だけの PR のマージでも承認済みバージョンのビルドが作られ、ITMS-90186 / 90062 の却下メールが届く（#58: v1.1 承認後に PR #56 のマージで build 48 が却下された）。あわせて開始条件の「ファイルとフォルダ」を `app/` 配下に限定する（2026-10-17 に `/app/` で設定済み。入力欄は `/` から始まるので、続けて `app/` と入力する。末尾の `/` は、リポ直下の `app-icon-designer.html`・`app-store-assets/` と前方一致させないために付けた。前方一致になるかどうかは未検証）。✅ この設定のあと、docs だけの PR #60・#62 をマージしても新しいビルドは起動しなかった（2026-10-17、最新は build 49 のまま）。2026-11-08 にも ASC で開始条件が残っていることを確かめ、docs だけの PR を 3 回マージしてもビルドは起動しなかった。順番は「開始条件を絞る → バージョンを上げる PR（#59）をマージ → docs PR をマージ」で、#59 の build 49 は 1.1.1 として受理され、ITMS-90186 のメールは 0 通だった。⚠️ 前方一致でリポ直下の `app-icon-designer.html`・`app-store-assets/` だけに触れる PR が起動してしまうかは、まだ確かめていない。**docs だけの PR をマージする前に、この設定が残っているかを ASC で確認する**（2026-10-18 は設定ページを読む代わりに、docs だけの PR を**アプリの PR より先に**マージし、Xcode Cloud のビルド一覧の「最終コミット」にその PR が出てこないことで確認した。設定ページの「Leave site?」も避けられる）（ワークフロー設定ページは読むだけでも、離れるときに「Leave site?」が出ることがある。確認には別のタブを使う）。手順と他アプリの事例は skill `release-version-bump-check`。物差し: リリースの間に届く ITMS-90186 のメールが 0 通
-- ⚠️ **`app/` を変えた PR をマージしたら、Xcode Cloud のビルド一覧（main / Default）で、そのマージのビルドが起動したかを見る**。2026-11-28 の #106 は `app/` を変えたのにビルドが 1 本も起動せず（取り消された分も無し、原因は未確認）、TestFlight の最新に #106 の修正が入っていなかった。前回の報告で「build 59 ができる見込み」と書いていたが外れた。一覧の「最終コミット」にそのマージが出ていなければ、次の `app/` のマージを待つか、手動でビルドを始める（書き込みなので PO の OK の後）
+- ⚠️ **`app/` を変えた PR をマージしたら、Xcode Cloud のビルド一覧（main / Default）で、そのマージのビルドが起動したかを見る**。2026-11-28 の #106 は `app/` を変えたのにビルドが 1 本も起動せず（取り消された分も無し、原因は未確認）、TestFlight の最新に #106 の修正が入っていなかった。前回の報告で「build 59 ができる見込み」と書いていたが外れた。一覧の「最終コミット」にそのマージが出ていなければ、次の `app/` のマージを待つか、手動でビルドを始める（書き込みなので PO の OK の後）。⚠️ **起動したかだけでなく、そのビルドの概要で Test - iOS・Archive - iOS・ポストアクション「TestFlight 内部テスト - iOS」の 3 つが「成功」になるまで見届け、結果を issue に書く**。2026-12-01 の #110・#111 は build 61・62 が起動したところで止めて、Test - iOS の失敗（#116）に 1 日気づかず、1.1.3 が TestFlight に届いていなかった（ビルドは 4〜5 分で終わる）。物差し: 2026-12-09 までの `app/` のマージで、TestFlight に届かなかったのに気づかなかった件数 0
 - ⚠️ **API Key 認証の `fastlane precheck` は IAP チェック非対応**。IAP を持たないアプリでも `--include_in_app_purchases false` を付けないとエラーになるので、API Key 運用時は常時付与する
 
 ### Git運用
