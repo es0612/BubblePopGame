@@ -263,4 +263,11 @@ struct ReleaseAdIdentifierTests {
         let value = try #require(try Self.releaseSetting("GAD_APPLICATION_IDENTIFIER"))
         #expect(value.hasPrefix("ca-app-pub-"), "Release の GAD_APPLICATION_IDENTIFIER = \"\(value)\"")
     }
+
+    @Test("Release のバナーのユニット ID は、AdMob で作った本番の値（#107 手順 2）",
+          .enabled(if: canReadProjectFile, "リポのファイルが無いマシン（Xcode Cloud のテスト）では読めない"))
+    func releaseBannerUnitIsProductionUnit() throws {
+        let value = try #require(try Self.releaseSetting("GAD_BANNER_AD_UNIT_ID"))
+        #expect(value == "ca-app-pub-9706471521661305/3104318552", "Release の GAD_BANNER_AD_UNIT_ID = \"\(value)\"")
+    }
 }

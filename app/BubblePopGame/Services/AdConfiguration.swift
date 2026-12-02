@@ -6,7 +6,7 @@
 //  ビルド設定ごとに読む。Debug は Google のテスト用の ID、Release は本番の ID。
 //  ⚠️ アプリ ID は空にできない: SDK 13.13 は start を呼ばなくても起動時に ID を確かめ、
 //  空だと落ちる（2026-12-01 に実測。ReleaseAdIdentifierTests で守る）。
-//  空にしてよいのはユニット ID だけで、空なら広告を出さない（本番のユニットを作る前の Release）。
+//  空にしてよいのはユニット ID だけで、空なら広告を出さない（Release の本番のユニットは 2026-12-02 に入れた。#107 手順 2）。
 //
 
 import Foundation
