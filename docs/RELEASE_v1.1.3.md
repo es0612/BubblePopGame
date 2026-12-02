@@ -54,7 +54,7 @@ Release のユニット ID が空のうちは、広告は出ない（#107 手順
 ### 1.1.3 の変更分
 
 - [x] 26.4 以上の iPhone で、規制の判定がエラーにならない（#115。2026-12-02 に `ios-device-check` で iPhone 16 Pro / iOS 27.2.1 → `notRegulated`）
-- [ ] TestFlight の 1.1.3 で、設定とハイスコアに本番のバナーが出る（広告ユニットの作成から配信まで 1 時間ほどかかることがある。AdMob のアプリは app-ads.txt の不一致で「配信を制限」中なので、出ない・少ないことがある）
+- [x] TestFlight の 1.1.3 で、設定とハイスコアに本番のバナーが出る（2026-12-02 に PO が TestFlight の build 65 で確認し「OK」。AdMob の「配信を制限」は app-ads.txt を直すまで続く）
 - [ ] Sandbox Apple Account の Age Assurance（Settings > Developer > Sandbox Apple Account > Manage > Age Assurance）で規制ありにすると、バナーが出ない（#115）
 - [ ] 機内モードで設定を開いても落ちず、通信を戻した次の起動で広告が出る（#114）
 - [ ] 👂 #92: BGM と効果音の確認（build 63 以降で）
