@@ -400,7 +400,8 @@ class GameViewModel {
         let levelPenalty = Double(currentLevel) * 0.5
         let penalty = basePenalty + levelPenalty
         
-        timePenalty += penalty
+        // 遊んだ時間（actualPlaySeconds）から引くのは、実際に減った残り時間の分だけ（#126）
+        timePenalty += min(penalty, timeRemaining)
         timeRemaining = max(0, timeRemaining - penalty)
         
         // ボーナスリセット
