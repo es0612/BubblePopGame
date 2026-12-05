@@ -64,7 +64,7 @@ struct ContentView: View {
                 // ゲーム状態変更時の処理
                 if let gameViewModel = gameViewModel, newState == .menu {
                     // メニューに戻ったときのBGM自動再開
-                    resumeBGMOnMenuReturn(gameViewModel: gameViewModel)
+                    gameViewModel.resumeBGMOnMenuReturn()
                     
                     // 設定の同期確認（チュートリアル完了後の同期）
                     do {
@@ -197,27 +197,6 @@ struct ContentView: View {
         }
     }
     #endif
-    
-    private func resumeBGMOnMenuReturn(gameViewModel: GameViewModel) {
-        // BGMが有効でトラックが設定されているが現在再生されていない場合に再開
-        let settings = gameViewModel.gameSettings
-        let audioService = gameViewModel.audioService
-        
-        if settings.bgmEnabled && 
-           settings.bgmTrack != "off" && 
-           !audioService.isPlaying && 
-           !audioService.isPaused {
-            
-            debugLog("🎵 メニュー復帰時にBGMを自動再開: \(settings.bgmTrack)")
-            audioService.playBGMTrack(settings.bgmTrack, loop: true)
-        } else if settings.bgmEnabled && 
-                  settings.bgmTrack != "off" && 
-                  audioService.isPaused {
-            
-            debugLog("🎵 メニュー復帰時にBGMを再開（ポーズ解除）")
-            audioService.resumeBGM()
-        }
-    }
 }
 
 #Preview {

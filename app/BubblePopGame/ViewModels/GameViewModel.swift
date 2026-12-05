@@ -285,6 +285,32 @@ class GameViewModel {
         startGameTimer()
     }
     
+    /// メニューに戻ったときに BGM を鳴らし直す（ContentView の onChange から呼ぶ）
+    func resumeBGMOnMenuReturn() {
+        // BGMが有効でトラックが設定されているが現在再生されていない場合に再開
+        let settings = gameSettings
+
+        // ゲームオーバー直後のフェードアウト中は isPlaying が true のままで、フェードの最後に止まってしまう。
+        // playBGMTrack がフェードを止めてから鳴らし直す（#125）
+        if settings.bgmEnabled && settings.bgmTrack != "off" && audioService.isFadingOut {
+            debugLog("🎵 メニュー復帰時にフェードを止めてBGMを再生: \(settings.bgmTrack)")
+            audioService.playBGMTrack(settings.bgmTrack, loop: true)
+        } else if settings.bgmEnabled &&
+           settings.bgmTrack != "off" &&
+           !audioService.isPlaying &&
+           !audioService.isPaused {
+
+            debugLog("🎵 メニュー復帰時にBGMを自動再開: \(settings.bgmTrack)")
+            audioService.playBGMTrack(settings.bgmTrack, loop: true)
+        } else if settings.bgmEnabled &&
+                  settings.bgmTrack != "off" &&
+                  audioService.isPaused {
+
+            debugLog("🎵 メニュー復帰時にBGMを再開（ポーズ解除）")
+            audioService.resumeBGM()
+        }
+    }
+
     func endGame() {
         gameState = .gameOver
         stopGameLoop()

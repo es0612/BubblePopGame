@@ -19,6 +19,8 @@ final class SpyAudioService: AudioService {
     var currentBGMTrack: String?
     var isPlaying: Bool = false
     var isPaused: Bool = false
+    var isFadingOut: Bool = false
+    var resumeCount = 0
 
     func playBGM(name: String, loop: Bool) { playedTracks.append(name) }
     func playBGMTrack(_ track: String, loop: Bool) { playedTracks.append(track) }
@@ -33,7 +35,7 @@ final class SpyAudioService: AudioService {
     func stopBGM() {}
     func fadeOutBGM(duration: TimeInterval) {}
     func pauseBGM() {}
-    func resumeBGM() {}
+    func resumeBGM() { resumeCount += 1 }
 }
 
 @MainActor
