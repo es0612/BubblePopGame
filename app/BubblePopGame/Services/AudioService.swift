@@ -28,6 +28,8 @@ protocol AudioService {
     var isSFXEnabled: Bool { get }
     var currentBGMTrack: String? { get }
     var isPaused: Bool { get }
+    /// フェードアウト中か。フェード中は isPlaying が true のままで、終わると止まる（#125）
+    var isFadingOut: Bool { get }
 }
 
 class AudioServiceImpl: AudioService {
@@ -66,7 +68,7 @@ class AudioServiceImpl: AudioService {
         return _isSFXEnabled && !isMuted && sfxVolume > 0
     }
 
-    /// フェードアウト中か（テスト用）
+    /// フェードアウト中か
     var isFadingOut: Bool {
         return fadingTimer != nil
     }
