@@ -3,7 +3,7 @@
 **最終更新日 / Last Updated**: 2026年12月2日 / December 2, 2026（1.1.3 で広告を入れたため改定 / revised for ads in 1.1.3）
 
 > 📢 **公開版（App Store Connect に登録する URL）**: https://es0612.github.io/BubblePopGame/
-> （`gh-pages` ブランチの `index.html` で配信。この md は repo 内ソース。内容を変えたら HTML も更新すること。1.1.3 で広告を入れたため、md を先に改定した。HTML の更新は 1.1.3 の提出に合わせて行う。#107）
+> （`gh-pages` ブランチの `index.html` で配信。この md は repo 内ソース。内容を変えたら HTML も更新すること。1.1.3 で広告を入れたため、md を先に改定した。HTML は当初 1.1.3 の提出に合わせて更新する予定だったが、2026-12-06 に PO が「今日公開」を選び、同日 08:20 に公開した。#107）
 
 ---
 
