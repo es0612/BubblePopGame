@@ -124,14 +124,12 @@ struct TutorialView: View {
                     .padding(.bottom, 30)
                 }
             }
-            .simultaneousGesture(
-                DragGesture(minimumDistance: 0)
-                    .onEnded { value in
-                        if currentStep == 2 {
-                            handleTutorialTap(at: value.location)
-                        }
-                    }
-            )
+            .onTouchDown { location in
+                // ゲームと同じく、置いた瞬間に割る（#94）
+                if currentStep == 2 {
+                    handleTutorialTap(at: location)
+                }
+            }
             .onAppear {
                 canvasSize = geometry.size
                 gameViewModel.updateScreenBounds(geometry.frame(in: .local))

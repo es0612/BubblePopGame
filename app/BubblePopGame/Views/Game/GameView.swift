@@ -145,12 +145,10 @@ struct GameView: View {
                     }
                 }
             }
-            .simultaneousGesture(
-                DragGesture(minimumDistance: 0)
-                    .onEnded { value in
-                        viewModel.handleBubbleTap(at: value.location)
-                    }
-            )
+            .onTouchDown { location in
+                // 指を離したときでなく、置いた瞬間に割る（#94）
+                viewModel.handleBubbleTap(at: location)
+            }
             .onAppear {
                 viewModel.updateScreenBounds(geometry.frame(in: .local))
                 viewModel.setupParticleEffectViewModel(particleEffectViewModel)
