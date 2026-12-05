@@ -86,6 +86,47 @@ struct PenaltyPlayTimeTests {
         #expect(saved.first?.gameDuration == 5)
     }
 
+    /// 数字の泡 1 と 2 を置き、次に割るべき数字が 1 の状態で、2 をまちがえて割る（レベル 1 のペナルティは 3.5 秒）
+    static func tapWrongNumber(_ vm: GameViewModel, timeRemaining: Double) {
+        let one = CGPoint(x: 80, y: 300)
+        let two = CGPoint(x: 200, y: 300)
+        vm.gameState = .playing
+        vm.currentLevel = 1
+        vm.currentNumberSet = [1, 2]
+        vm.currentNumberIndex = 0
+        vm.nextExpectedNumber = 1
+        vm.bubbles = [
+            PopRefillTests.bubble(at: one, type: .numbered, number: 1),
+            PopRefillTests.bubble(at: two, type: .numbered, number: 2)
+        ]
+        vm.timePenalty = 0
+        vm.timeRemaining = timeRemaining
+
+        vm.handleBubbleTap(at: two)
+    }
+
+    @Test("残り 1 秒でまちがえると、遊んだ時間は 29 秒（ペナルティ 3.5 秒のうち減ったのは 1 秒）(#126)")
+    func penaltyCappedByRemainingTime() throws {
+        let vm = try Self.make(mode: "numbered").vm
+
+        Self.tapWrongNumber(vm, timeRemaining: 1)
+
+        #expect(vm.timeRemaining == 0)
+        #expect(vm.timePenalty == 1)
+        #expect(vm.actualPlaySeconds == 29)
+    }
+
+    @Test("残り時間がペナルティより多ければ、ペナルティは全額（3.5 秒）引く (#126)")
+    func fullPenaltyWhenTimeRemains() throws {
+        let vm = try Self.make(mode: "numbered").vm
+
+        Self.tapWrongNumber(vm, timeRemaining: 10)
+
+        #expect(vm.timeRemaining == 6.5)
+        #expect(vm.timePenalty == 3.5)
+        #expect(vm.actualPlaySeconds == 20)
+    }
+
     @Test("数字モードのペナルティは、次にノーマルモードで始めたゲームに持ち越さない")
     func penaltyResetsOnNextNormalGame() throws {
         let vm = try Self.make(mode: "numbered").vm
