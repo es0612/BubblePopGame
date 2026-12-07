@@ -48,6 +48,7 @@ xcrun simctl list devices available | grep -E "iPhone|iPad"
 `name=iPhone 17 Pro` は、同じ名前のシミュレータが 5 台あるこの環境で、ときどき「Unable to find a device matching the provided destination specifier」（rc=70、テストは 1 件も走らない）になる（2026-12-02 に 1 回。直前まで同じ指定で通っていた）。出たら上の一覧の ID で `-destination 'platform=iOS Simulator,id=<ID>'` と指定し直す。rc=70 をテストの失敗と読まない
 
 ⚠️ **使い捨ての検証（プローブ）を background で走らせるときは、`perl -e 'alarm shift; exec @ARGV' 900 xcodebuild ...` のように時間の上限を付ける**（macOS には `timeout` コマンドが無く、`command not found` で rc=127 になる。上限で止まると rc=142）。2026-12-02 に `requiredRegulatoryFeatures` を呼ぶプローブが、シミュレータにアプリの起動を拒まれた（`RequestDenied`）まま 2 時間半止まり、PO に「タスク時間かかるね」と言われるまで気づかなかった
+⚠️ **Simulator を使うプローブは 1 本ずつ流し、始める前に `xcrun simctl list devices booted` と `pgrep -fl xcodebuild` で、別のリポのセッションが Simulator を使っていないかを見る**。2026-12-07 #137 で 2 つの版を同時に流し、別リポのテストとも重なった回に「ポーズに入らない」が 1 回出た。1 本ずつ 15 回流し直すと 0 回だった（テストの揺れだった可能性が高い。原因は未確認）
 iPhone 16 系は存在しない環境がある（iPhone 17 系 / iPad Pro が主）。Release ビルドを実機向け (`-destination 'generic/platform=iOS'`) で実行すると Provisioning Profile が必要で失敗するため、検証は基本シミュレータ向けで行うこと。
 
 ### SwiftTesting のテスト結果確認
@@ -130,6 +131,7 @@ app/BubblePopGame/
 - `simctl` には `tap` がないが、**表示の確認は使い捨てのテストで Claude ができる**（2026-11-28 #103 で、チュートリアル 2 枚目の秒数と HUD の「×1.15」を人に渡さず確認した）。テストは scratchpad の `git worktree add --detach` に置き、リポには入れない
   - tap が要る画面（チュートリアルの 2 枚目など）: **アプリを入れていないシミュレータ**を選んで初回起動にし、XCUITest で `accessibilityIdentifier`（例 `tutorialNext`）を tap して `app.screenshot()` と `staticTexts` のラベルを書き出す。UITest は `-testPlan Full` で流す。いつも使うシミュレータの記録を消さないために、アプリの削除はしない
   - ⚠️ **起動直後の最初のタップは、アプリに届かないことがある**（2026-12-06 #94: XCUITest の 1 回目の `tutorialNext` の tap がアプリのログに出ず、直す前の版でも同じだった）。「N 回押せば練習の画面」と回数で進めず、目的の画面に着いたこと（例: `tutorialNext` が押せなくなる）を確かめてから試す。着いたかを見ずに進めると、手前の画面のまま「押せる」を読み、直した版の失敗と取り違える。比べるときは、直す前の版（`git worktree add --detach … origin/main`）にも同じプローブを流す
+  - ⚠️ **「前からある不具合か」を確かめるときは、比べる相手を配信中のタグ（例 `v1.1.2`）にする**。直す PR の 1 つ前の commit（`10173ab^` など）は、配信後に入った変更を含んでいて「利用者が今持っている版」と同じとは限らない（2026-12-07 #137: `10173ab^` で比べた後に advisor に指摘され、`v1.1.2` で流し直した。結論は同じで、ポーズより先にタップ扱いになったのは v1.1.2 で 15/15）
   - ViewModel の値で決まる表示（HUD の倍率など）: ホスト付きのユニットテストで ViewModel に値を入れ、`ImageRenderer(content: GameView(viewModel:))` で PNG に書き出す
   - 耳で聞く音・実機でしか出ない差は、これでは確かめられない（TestFlight か `ios-device-check`）
   - **Release でしか出ない差**（本番の ID・`#if DEBUG` の外の値）は、Release 構成の UITest で確かめる。ユニットテストは DEBUG 専用のメンバー（`debugGameTimeOverride` など）を使うので Release ではコンパイルできず、`ENABLE_TESTABILITY=YES` を足しても通らない。使い捨ての worktree で `BubblePopGameTests/*.swift` を外し、空のテスト 1 件だけにしてから `-configuration Release -testPlan Full` で流す。Release は `--skip-tutorial` を読まないので、初回のチュートリアルは「スキップ」を押して抜ける（2026-12-01 #107: 広告のアプリ ID が空の Release が起動 2.6 秒で落ちるのを、これで見つけた）
