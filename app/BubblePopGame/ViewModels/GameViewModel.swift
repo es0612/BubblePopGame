@@ -97,13 +97,30 @@ class GameViewModel {
     }
 
     /// 実効ゲームモード。DEBUG override があればそれを優先（テスト容易性のため internal）。
+    /// のんびりのセッション中は、設定や DEBUG override より先に "relax" を返す。
+    /// この判定は #if DEBUG の外に置く（中に置くと Release で効かず、30 秒のゲームになる）。
     var effectiveGameMode: String {
+        if isRelaxSession { return GameMode.relax.rawValue }
         #if DEBUG
         return debugGameModeOverride ?? gameSettings.gameMode
         #else
         return gameSettings.gameMode
         #endif
     }
+
+    /// 今のセッションがのんびりか（#93）。永続の GameSettings には書かない（autosave で残るため）。
+    /// startRelaxGame / startChallengeGame だけが変える。startGame() は変えないので、
+    /// 「もう一度」や画面サイズ待ちの再開は同じ遊び方で始まる。
+    private(set) var isRelaxSession = false
+
+    /// のんびりの出し分けは、全部これを読む
+    var isRelaxMode: Bool { effectiveGameMode == GameMode.relax.rawValue }
+
+    /// チャレンジの制限時間（秒）。メニューのボタン表示用
+    var challengeSeconds: Int { Int(effectiveGameTime) }
+
+    /// のんびりで泡が止まって見えないための、泡の速さの下限（点/秒）
+    static let relaxMinimumBubbleSpeed: Double = 12.0
 
     // タッチ応答性監視
     private var lastTouchTime: CFTimeInterval = 0
@@ -194,6 +211,18 @@ class GameViewModel {
         effectService.setParticleEffectViewModel(viewModel)
     }
     
+    /// のんびりで始める（#93）
+    func startRelaxGame() {
+        isRelaxSession = true
+        startGame()
+    }
+
+    /// チャレンジ（時間あり・記録あり）で始める（#93）
+    func startChallengeGame() {
+        isRelaxSession = false
+        startGame()
+    }
+
     func startGame() {
         startLogger.notice("startGame entry: screenBounds=\(self.screenBounds.debugDescription, privacy: .public), gameState=\(String(describing: self.gameState), privacy: .public)")
         // screenBounds 未設定（View マウント前/遷移中の取りこぼし）の場合は開始を保留し、
@@ -316,6 +345,12 @@ class GameViewModel {
         stopGameLoop()
         stopGameTimer()
         audioService.fadeOutBGM(duration: 1.0)
+
+        // のんびりは、終わりの音・震え・記録を残さない（#93）
+        if isRelaxMode {
+            performanceService.stopMonitoring()
+            return
+        }
         
         // ゲームオーバー音とフィードバック
         if gameSettings.soundEnabled {
@@ -524,6 +559,8 @@ class GameViewModel {
             maxRadius: gameSettings.bubbleMaxRadius,
             animationSpeed: gameSettings.animationSpeed
         )
+        // のんびりは泡の速さに下限を置く。チャレンジは 0（下限なし）に戻す（#93）
+        bubbleService.setMinimumSpeed(isRelaxMode ? Self.relaxMinimumBubbleSpeed : 0)
 
         if effectiveGameMode == "numbered" {
             // 動的システム：カスタム数字セットを使用
@@ -754,8 +791,10 @@ class GameViewModel {
         gameTimer = nil
     }
     
-    private func updateGameTimer() {
+    func updateGameTimer() {
         guard gameState == .playing else { return }
+        // のんびりは時間で終わらない（#93）
+        if isRelaxMode { return }
         
         timeRemaining -= 0.1
         
