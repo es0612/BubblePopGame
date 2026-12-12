@@ -18,6 +18,7 @@ final class SpyBubbleService: BubbleService {
     private let wrapped: BubbleServiceImpl
     private(set) var updateBubbleConfigCallCount = 0
     private(set) var lastConfig: (minRadius: Double, maxRadius: Double, animationSpeed: Double)?
+    private(set) var lastMinimumSpeed: Double?
 
     init(screenBounds: CGRect) {
         wrapped = BubbleServiceImpl(screenBounds: screenBounds)
@@ -49,6 +50,10 @@ final class SpyBubbleService: BubbleService {
     }
     func updateScreenBounds(_ bounds: CGRect) {
         wrapped.updateScreenBounds(bounds)
+    }
+    func setMinimumSpeed(_ pointsPerSecond: Double) {
+        lastMinimumSpeed = pointsPerSecond
+        wrapped.setMinimumSpeed(pointsPerSecond)
     }
     func updateBubbleConfig(minRadius: Double, maxRadius: Double, animationSpeed: Double) {
         updateBubbleConfigCallCount += 1
