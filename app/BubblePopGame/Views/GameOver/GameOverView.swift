@@ -114,10 +114,7 @@ struct GameOverView: View {
                     .cornerRadius(10)
                 }
             }
-            .padding(.horizontal, 30)
-            .disabled(!buttonsEnabled)
-            .opacity(buttonsEnabled ? 1.0 : 0.35)
-            .animation(.easeIn(duration: 0.3), value: buttonsEnabled)
+            .modifier(guardedButtonGroup)
 
             if showingStats {
                 VStack(spacing: 10) {
@@ -138,16 +135,8 @@ struct GameOverView: View {
             Spacer()
         }
         .padding()
-        .background(
-            LinearGradient(colors: [.blue.accessible().opacity(0.22), .green.accessible().opacity(0.10)],
-                          startPoint: .top, endPoint: .bottom)
-        )
-        .onAppear {
-            buttonsEnabled = false
-            DispatchQueue.main.asyncAfter(deadline: .now() + buttonActivationDelay) {
-                buttonsEnabled = true
-            }
-        }
+        .background(gameOverBackground)
+        .onAppear(perform: disableButtonsBriefly)
     }
 
     /// のんびり: 「おしまい！」と割った数だけ（スコア・正確率・詳細統計は出さない）
@@ -169,16 +158,18 @@ struct GameOverView: View {
                 playAgainButton
                 backToMenuButton
             }
-            .padding(.horizontal, 30)
-            .disabled(!buttonsEnabled)
-            .opacity(buttonsEnabled ? 1.0 : 0.35)
-            .animation(.easeIn(duration: 0.3), value: buttonsEnabled)
+            .modifier(guardedButtonGroup)
 
             Spacer()
         }
         .padding()
         .background(gameOverBackground)
         .onAppear(perform: disableButtonsBriefly)
+    }
+
+    /// ボタン群の見た目と、押せない時間の効き方（チャレンジ・のんびり共通）
+    private var guardedButtonGroup: GuardedButtonGroup {
+        GuardedButtonGroup(isEnabled: buttonsEnabled)
     }
 
     private var gameOverBackground: some View {
@@ -191,5 +182,18 @@ struct GameOverView: View {
         DispatchQueue.main.asyncAfter(deadline: .now() + buttonActivationDelay) {
             buttonsEnabled = true
         }
+    }
+}
+
+/// ボタン群の余白・無効化・半透明・アニメーション（#36: GO 直後の流れ弾タップ防止）
+private struct GuardedButtonGroup: ViewModifier {
+    let isEnabled: Bool
+
+    func body(content: Content) -> some View {
+        content
+            .padding(.horizontal, 30)
+            .disabled(!isEnabled)
+            .opacity(isEnabled ? 1.0 : 0.35)
+            .animation(.easeIn(duration: 0.3), value: isEnabled)
     }
 }
