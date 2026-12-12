@@ -15,7 +15,8 @@
 // MARK: - Menu Screen
 "game_title" = "Bubble Pop Game";
 "launch_subtitle" = "";
-"menu_start_game" = "Start Game";
+"menu_relax_start" = "Relax & Pop";
+"menu_challenge_start_format" = "%d-sec Challenge";
 "menu_settings" = "Settings";
 "menu_high_score" = "High Score";
 "menu_back_to_menu" = "Back to Menu";
@@ -134,7 +135,7 @@
 // MARK: - Accessibility
 "accessibility_game_title" = "Bubble Pop Game";
 "accessibility_game_title_hint" = "Main title of the game";
-"accessibility_start_game" = "Start Game";
+"accessibility_relax_start_hint" = "Tap to pop bubbles with no time limit";
 "accessibility_start_game_hint" = "Tap to start the game";
 "accessibility_settings" = "Settings";
 "accessibility_settings_hint" = "Change game settings";
