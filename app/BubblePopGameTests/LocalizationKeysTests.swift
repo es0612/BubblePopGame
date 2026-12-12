@@ -63,6 +63,7 @@ struct LocalizationKeysTests {
         "menu_relax_start",
         "menu_challenge_start_format",
         "accessibility_relax_start_hint",
+        "gameover_relax_popped_format",
     ]
 
     private let localizations = ["ja", "en", "Base"]

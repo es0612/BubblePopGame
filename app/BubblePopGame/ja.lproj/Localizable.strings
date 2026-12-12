@@ -43,6 +43,7 @@
 "gameover_detailed_stats" = "詳細統計";
 "gameover_play_time" = "プレイ時間";
 "gameover_stats_title" = "ゲーム統計";
+"gameover_relax_popped_format" = "%dこ われたね！";
 
 // MARK: - High Score Screen
 "highscore_title" = "ハイスコア";

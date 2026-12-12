@@ -43,6 +43,7 @@
 "gameover_detailed_stats" = "Detailed Stats";
 "gameover_play_time" = "Play Time";
 "gameover_stats_title" = "Game Statistics";
+"gameover_relax_popped_format" = "You popped %d!";
 
 // MARK: - High Score Screen
 "highscore_title" = "High Score";
