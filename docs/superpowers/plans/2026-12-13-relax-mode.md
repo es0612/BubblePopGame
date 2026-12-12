@@ -42,8 +42,9 @@ xcodebuild test -project app/BubblePopGame.xcodeproj -scheme BubblePopGame \
 
 ## Review Focus
 
-仕様が含んでいるが見落としやすい 5 つ。それぞれのテストは、持ち主のタスクに入れてある。
+仕様が含んでいるが見落としやすい 6 つ。それぞれのテスト・確認は、持ち主のタスクに入れてある。
 
+0. **Release（TestFlight・配信版）で「のんびり」を押す** → DEBUG と同じく時間で終わらない。今の `effectiveGameMode` は `#if DEBUG … #else … #endif` の形なので、のんびりの判定を DEBUG 側の枝に書くと、ユニットテストも Debug の確認も全部通ったまま、配信版だけ 30 秒のチャレンジになる（Task 2 の Interfaces の決まり、Task 6 Step 6 の Release のプローブ）
 1. **設定が「数字順」の人が「のんびり」を押す** → 数字の泡が 1 つも出ず、時間のペナルティも付かない（Task 2 `relaxIgnoresNumberedSetting`）
 2. **のんびりの後にチャレンジを遊ぶ（2 周目）** → 時間切れで終わり、ハイスコアが 1 件増え、泡の速さの下限が 0 に戻っている（Task 2 `challengeAfterRelaxEndsAndSaves`、`minimumSpeedFollowsSession`）
 3. **のんびり中にポーズして再開する／ポーズから終了する** → 再開後ものんびりのまま時間で終わらない。終了しても保存も「エラー」の振動も出ない（Task 2 `pauseResumeKeepsRelax`、`relaxEndSavesNothing`）
@@ -160,7 +161,7 @@ git commit -m "feat: 泡の速さに下限を置けるようにする（#93）"
   - `func updateGameTimer()`（`private` を外す。テストから時計を進めるため）
 - Produces（テストの代役）: `SpyAudioService.playedSFX: [String]`、`SpyAudioService.fadeOutCount: Int`、`SpyEffectService.errorFeedbackCount: Int`
 
-`effectiveGameMode` の優先順は「`isRelaxSession` なら `"relax"` ＞ DEBUG の `debugGameModeOverride` ＞ `gameSettings.gameMode`」。
+`effectiveGameMode` の優先順は「`isRelaxSession` なら `"relax"` ＞ DEBUG の `debugGameModeOverride` ＞ `gameSettings.gameMode`」。**`isRelaxSession` の判定は `#if DEBUG` の外（関数の先頭）に置く**。DEBUG の枝の中に書くと、Release では効かない。
 
 - [ ] **Step 1: 代役に記録を足す**（`playSFX` で `playedSFX.append(name)`、`fadeOutBGM` で `fadeOutCount += 1`、`triggerErrorFeedback` で `errorFeedbackCount += 1`）
 
@@ -174,6 +175,7 @@ git commit -m "feat: 泡の速さに下限を置けるようにする（#93）"
 | --- | --- | --- |
 | `relaxDoesNotEndByTime` | `startRelaxGame()` → `tick(3_000)` | `gameState == .playing`、`timeRemaining == 30`、`isRelaxMode` |
 | `challengeEndsByTime` | `startChallengeGame()` → `tick(310)` | `gameState == .gameOver`、`scores.fetchHighScores(limit: 10).count == 1` |
+| `missTapDoesNothing` | `startRelaxGame()` → 泡のない場所（`CGPoint(x: -500, y: -500)`）を 10 回押す → `tick(3_000)` | `.playing`、`bubblesPopped == 0`、`timeRemaining == 30`、`timePenalty == 0` |
 | `relaxEndSavesNothing` | `startRelaxGame()` → 泡を 1 つ割る → `pauseGame()` → `endGame()` | `gameState == .gameOver`、ハイスコア 0 件、`stats.fetchStatistics()` が `nil` か `totalGamesPlayed == 0`、`!audio.playedSFX.contains("game_over")`、`effect.errorFeedbackCount == 0`、`audio.fadeOutCount == 1`、`bubblesPopped == 1` |
 | `relaxIgnoresNumberedSetting` | `make(gameMode: "numbered")` → `startRelaxGame()` → 泡を 3 つ割る | `gameSettings.gameMode == "numbered"`、`effectiveGameMode == "relax"`、`bubbles.allSatisfy { $0.type == .normal }`、`timePenalty == 0`、`timeRemaining == 30` |
 | `playAgainStaysRelax` | `startRelaxGame()` → `endGame()` → `startGame()` → `tick(3_000)` | `isRelaxMode`、`.playing`、`bubblesPopped == 0` |
@@ -201,7 +203,7 @@ git commit -m "feat: 泡の速さに下限を置けるようにする（#93）"
 
   ほかの分岐（`effectiveGameMode == "numbered"` の 7 か所）は触らない。`"relax"` は「数字順でない」側に入り、通常と同じに動く。
 
-- [ ] **Step 6: `RelaxModeTests` を流して 15 件とも通ることを確かめる**
+- [ ] **Step 6: `RelaxModeTests` を流して 16 件とも通ることを確かめる**
 
 - [ ] **Step 7: ユニットテストを全部流し、今までのテストが 1 件も落ちていないことを確かめる**（`-only-testing:BubblePopGameTests`。件数は xcresult で数える）
 
@@ -342,6 +344,7 @@ git commit -m "feat: のんびりの終わりは「おしまい！」と割っ�
   7. `gameOverPlayAgain` → `relaxPoppedCount` が出る（**2 周目ものんびり**）→ ポーズ → 終了 → `gameOverBackToMenu` → メニュー
   8. `mainMenuHighScore` → 記録が増えていない（1 の直後にも同じ画面を撮っておき、のんびりを 2 回遊んだ後と見比べる）→ メニューへ戻る
   9. `mainMenuGameStart` → 35 秒待つ → チャレンジの終わりの画面（`ScoreCard` あり）が出る（**のんびりの後のチャレンジが時間で終わる**）
+  10. （`--game-time=` を付けずに起動し直して）メニューのチャレンジのラベルの秒数を読む → `mainMenuSettings` → 制限時間の Stepper を 1 回増やす → 戻る → ラベルの秒数が増えている。`ContentView.swift:63-74` はメニューに戻るたびに設定を読み直しているので変わるはずだが、画面で確かめる。変わらなければ Task 3 に戻り、メニューが読み直した後の値で描き直すように直してユニットテストを足す。確かめたら Stepper を元の値に戻す
 
 - [ ] **Step 2: 次の組み合わせで流し、screenshot を目で見る**
 
@@ -359,7 +362,9 @@ git commit -m "feat: のんびりの終わりは「おしまい！」と割っ�
 
 - [ ] **Step 5: 既存の UITest を 1 回流す**（`-testPlan Full`。メニューの識別子を使っている 2 ファイルが通ること。flaky で落ちたら、落ちたテスト名と、`origin/main` でも同じかを書く）
 
-- [ ] **Step 6: Release のシミュレータ向けビルドが通ることを確かめる**（`-configuration Release -destination 'generic/platform=iOS Simulator'`）
+- [ ] **Step 6: Release 構成で「のんびり」が時間で終わらないことを確かめる**（配信版と同じ `#else` 側を通す）
+
+  手順はプロジェクトの CLAUDE.md「Release でしか出ない差」のとおり。使い捨ての worktree で `BubblePopGameTests/*.swift` を外して空のテスト 1 件にし、`-configuration Release -testPlan Full -only-testing:BubblePopGameUITests/<型名>` で流す。Release は `--skip-tutorial` も `--game-time=` も読まないので、アプリを入れていないシミュレータで起動し、チュートリアルは「スキップ」で抜ける。流れ: メニュー → `mainMenuRelaxStart` → `relaxPoppedCount` が出る → **35 秒待っても `relaxPoppedCount` がある**（設定の初期値は 30 秒）→ ポーズ → 終了 → `relaxResultCount`。あわせて `-configuration Release -destination 'generic/platform=iOS Simulator'` のビルドが通ることも見る
 
 - [ ] **Step 7: 設計書のステータスと「未確認」を、確かめた結果で直してコミットする。PR の本文を下書きする**（`feat: のんびりモードと、のんびりが主役のメニュー（#93）`、`Refs #93`、Step 2 の screenshot、マージ前の手動確認チェックリスト、マージ後に見ること = Xcode Cloud の Test・Archive・TestFlight の 3 つが成功／TestFlight の実機でのんびりを数分遊び、動きがカクつかないか／家で子どもに渡してボタンの前で止まらないか）。**push と PR の作成は、PO に closed 質問で許可をもらってから**
 
