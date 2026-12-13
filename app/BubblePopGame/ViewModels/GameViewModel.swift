@@ -754,6 +754,9 @@ class GameViewModel {
     
     private func startGameLoop() {
         displayLink = CADisplayLink(target: self, selector: #selector(updateGame))
+        // 泡の動き（BubbleService の /60.0 と 1 フレームごとの減衰）は 1 秒 60 回の呼び出しを前提にしている。
+        // 何も指定しないと iPad Pro（ProMotion）では 120 回まで呼ばれ、泡が 2 倍速くなりうるので 60 回までに抑える（#93）。
+        displayLink?.preferredFrameRateRange = CAFrameRateRange(minimum: 30, maximum: 60, preferred: 60)
         displayLink?.add(to: .main, forMode: .common)
     }
     
