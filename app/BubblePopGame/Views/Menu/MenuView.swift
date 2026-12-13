@@ -10,11 +10,21 @@ import SwiftUI
 struct MenuView: View {
     let gameViewModel: GameViewModel
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     
     var body: some View {
         GeometryReader { geometry in
             let isIPad = geometry.size.width > 600
             let spacing: CGFloat = isIPad ? 60 : 40
+            // アクセシビリティの文字サイズでは、絵を文字の上に置き、行数の上限を外して全文を見せる
+            let isAX = dynamicTypeSize.isAccessibilitySize
+            let iconLayout = isAX ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 12))
+            let smallLayout = isAX ? AnyLayout(VStackLayout(spacing: 12)) : AnyLayout(HStackLayout(spacing: 12))
+            let lineLimit: Int? = isAX ? nil : 2
+            let scale: CGFloat = isAX ? 1.0 : 0.7
+            let alignment: TextAlignment = isAX ? .center : .leading
+            
+            ScrollView {
             
             VStack(spacing: spacing) {
             Text(NSLocalizedString("game_title", comment: "Game title"))
@@ -30,11 +40,12 @@ struct MenuView: View {
                     gameViewModel.startRelaxGame()
                     gameViewModel.audioService.playSFX(name: "button_tap")
                 }) {
-                    HStack(spacing: 12) {
+                    iconLayout {
                         Image(systemName: "bubbles.and.sparkles.fill")
                         Text(NSLocalizedString("menu_relax_start", comment: "Relax start button"))
-                            .minimumScaleFactor(0.7)
-                            .lineLimit(2)
+                            .minimumScaleFactor(scale)
+                            .lineLimit(lineLimit)
+                            .multilineTextAlignment(alignment)
                     }
                     .font(.title)
                     .fontWeight(.bold)
@@ -60,11 +71,12 @@ struct MenuView: View {
                     gameViewModel.startChallengeGame()
                     gameViewModel.audioService.playSFX(name: "button_tap")
                 }) {
-                    HStack(spacing: 8) {
+                    iconLayout {
                         Image(systemName: "timer")
                         Text(challengeTitle)
-                            .minimumScaleFactor(0.7)
-                            .lineLimit(2)
+                            .minimumScaleFactor(scale)
+                            .lineLimit(lineLimit)
+                            .multilineTextAlignment(alignment)
                     }
                     .font(.title3)
                     .fontWeight(.semibold)
@@ -84,14 +96,15 @@ struct MenuView: View {
                 .accessibilityAddTraits(.isButton)
                 
                 // 設定・ハイスコアは横並びの小さいボタン
-                HStack(spacing: 12) {
+                smallLayout {
                     Button(action: {
                         gameViewModel.gameState = .settings
                         gameViewModel.audioService.playSFX(name: "button_tap")
                     }) {
                         Text(NSLocalizedString("menu_settings", comment: "Settings button"))
-                            .minimumScaleFactor(0.7)
-                            .lineLimit(2)
+                            .minimumScaleFactor(scale)
+                            .lineLimit(lineLimit)
+                            .multilineTextAlignment(alignment)
                             .font(.subheadline)
                             .fontWeight(.semibold)
                             .foregroundColor(Color.blue.accessible())
@@ -112,8 +125,9 @@ struct MenuView: View {
                         gameViewModel.audioService.playSFX(name: "button_tap")
                     }) {
                         Text(NSLocalizedString("menu_high_score", comment: "High score button"))
-                            .minimumScaleFactor(0.7)
-                            .lineLimit(2)
+                            .minimumScaleFactor(scale)
+                            .lineLimit(lineLimit)
+                            .multilineTextAlignment(alignment)
                             .font(.subheadline)
                             .fontWeight(.semibold)
                             .foregroundColor(Color.purple.accessible())
@@ -134,6 +148,9 @@ struct MenuView: View {
             Spacer()
             }
             .padding(isIPad ? 60 : 20)
+            .frame(minHeight: geometry.size.height)
+            }
+            .scrollBounceBehavior(.basedOnSize)
             .background(
                 LinearGradient(colors: [.cyan.opacity(0.3), .blue.opacity(0.1)], 
                               startPoint: .top, endPoint: .bottom)
