@@ -182,17 +182,46 @@ struct RelaxModeTests {
         f.vm.pauseGame()
     }
 
-    @Test("泡の速さの下限は遊び方に付いてくる（のんびり 12、チャレンジ 0）")
-    func minimumSpeedFollowsSession() throws {
+    @Test("泡の速さの下限は、どの遊び方でも 12 が渡される")
+    func minimumSpeedIsSetInEveryMode() throws {
         let f = try Self.make()
         f.vm.startRelaxGame()
-        let relaxSpeed = f.bubble.lastMinimumSpeed
+        let relax = f.bubble.lastMinimumSpeed
         f.vm.endGame()
+        f.vm.gameState = .menu
         f.vm.startChallengeGame()
-        let challengeSpeed = f.bubble.lastMinimumSpeed
-        #expect(relaxSpeed == 12)
-        #expect(challengeSpeed == 0)
+        let challenge = f.bubble.lastMinimumSpeed
         f.vm.endGame()
+        #expect(relax == 12)
+        #expect(challenge == 12)
+
+        // 数字順のチャレンジ
+        let n = try Self.make(gameMode: "numbered")
+        n.vm.startChallengeGame()
+        let numbered = n.bubble.lastMinimumSpeed
+        n.vm.endGame()
+        #expect(numbered == 12)
+
+        // 2 周目: チャレンジ → のんびり
+        let g = try Self.make()
+        g.vm.startChallengeGame()
+        g.vm.endGame()
+        g.vm.gameState = .menu
+        g.vm.startRelaxGame()
+        let afterChallenge = g.bubble.lastMinimumSpeed
+        g.vm.endGame()
+        #expect(afterChallenge == 12)
+    }
+
+    @Test("チャレンジでも、60 秒ぶん動かして泡が止まらない（ViewModel が渡した下限が実物に届く）")
+    func challengeBubblesKeepMovingFor60Seconds() throws {
+        let f = try Self.make()
+        f.vm.startChallengeGame()
+        var bubbles = f.vm.bubbles
+        bubbles[0].velocity = .zero
+        for _ in 0..<3_600 { f.bubble.updateBubbles(&bubbles) }
+        f.vm.endGame()
+        #expect(bubbles.allSatisfy { $0.isPopping || hypot($0.velocity.dx, $0.velocity.dy) >= 11.999 })
     }
 
     @Test("ポーズして戻してものんびりのまま")

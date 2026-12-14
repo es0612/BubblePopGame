@@ -119,8 +119,8 @@ class GameViewModel {
     /// チャレンジの制限時間（秒）。メニューのボタン表示用
     var challengeSeconds: Int { Int(effectiveGameTime) }
 
-    /// のんびりで泡が止まって見えないための、泡の速さの下限（点/秒）
-    static let relaxMinimumBubbleSpeed: Double = 12.0
+    /// どの遊び方でも泡が止まらないための、泡の速さの下限（点/秒）
+    static let minimumBubbleSpeed: Double = 12.0
 
     // タッチ応答性監視
     private var lastTouchTime: CFTimeInterval = 0
@@ -559,8 +559,8 @@ class GameViewModel {
             maxRadius: gameSettings.bubbleMaxRadius,
             animationSpeed: gameSettings.animationSpeed
         )
-        // のんびりは泡の速さに下限を置く。チャレンジは 0（下限なし）に戻す（#93）
-        bubbleService.setMinimumSpeed(isRelaxMode ? Self.relaxMinimumBubbleSpeed : 0)
+        // 泡の速さの下限は、どの遊び方にも付ける（#93）
+        bubbleService.setMinimumSpeed(Self.minimumBubbleSpeed)
 
         if effectiveGameMode == "numbered" {
             // 動的システム：カスタム数字セットを使用
