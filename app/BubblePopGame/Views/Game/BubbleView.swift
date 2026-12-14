@@ -41,7 +41,9 @@ struct BubbleView: View {
         // 縮みは泡の中心を基準にしたいので、position は scaleEffect の後に付ける（#99）
         .position(bubble.position)
         .animation(.easeOut(duration: 0.3), value: bubble.isPopping)
-        .animation(.easeInOut(duration: 3).repeatForever(autoreverses: true), value: bubble.animationPhase)
+        // animationPhase は毎フレーム変わる値なので、ここに repeatForever の .animation を付けない。
+        // 毎フレーム・泡ごとに終わらないアニメーションが積み上がり、描画が遅くなる（#93 の計測で、Simulator・Debug で 1 分後に約 3fps）。
+        // ゆらぎは animationPhase から毎フレーム計算しているので、アニメーション指定は要らない。
         .accessibilityElement()
         .accessibilityLabel(bubble.type == .numbered
             ? String(format: NSLocalizedString("accessibility_bubble_numbered", comment: "Numbered bubble accessibility label"), bubble.number ?? 0)

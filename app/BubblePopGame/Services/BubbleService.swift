@@ -19,6 +19,8 @@ protocol BubbleService {
     func generateNumberedBubblesWithCustomSet(count: Int, screenBounds: CGRect, numberSet: [Int]) -> [Bubble]
     func updateScreenBounds(_ bounds: CGRect)
     func updateBubbleConfig(minRadius: Double, maxRadius: Double, animationSpeed: Double)
+    /// 泡の速さの下限（points/秒）。0 以下なら下限なし（#93）
+    func setMinimumSpeed(_ pointsPerSecond: Double)
 }
 
 class BubbleServiceImpl: BubbleService {
@@ -31,12 +33,19 @@ class BubbleServiceImpl: BubbleService {
     private var maxRadius: CGFloat = 60.0
     private var animationSpeed: CGFloat = 1.0
 
+    // 泡の速さの下限（#93）。0 なら従来どおり減衰して止まる
+    private var minimumSpeed: Double = 0
+
     init(screenBounds: CGRect) {
         self.screenBounds = screenBounds
     }
 
     func updateScreenBounds(_ bounds: CGRect) {
         screenBounds = bounds
+    }
+
+    func setMinimumSpeed(_ pointsPerSecond: Double) {
+        minimumSpeed = pointsPerSecond
     }
 
     func updateBubbleConfig(minRadius: Double, maxRadius: Double, animationSpeed: Double) {
@@ -140,6 +149,13 @@ class BubbleServiceImpl: BubbleService {
             // 速度の減衰（空気抵抗をシミュレート）
             bubbles[i].velocity.dx *= 0.998
             bubbles[i].velocity.dy *= 0.998
+
+            // 速さの下限（#93。下限 0 のときは何も変えない）
+            bubbles[i].velocity = BubbleDrift.velocity(
+                bubbles[i].velocity,
+                minimumSpeed: minimumSpeed,
+                fallbackAngle: Double.random(in: 0..<(2 * .pi))
+            )
         }
     }
     

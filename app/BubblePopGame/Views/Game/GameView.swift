@@ -29,113 +29,11 @@ struct GameView: View {
                 
                 // HUD
                 VStack {
-                    HStack {
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(NSLocalizedString("game_score", comment: "Score label"))
-                                .font(.caption)
-                                .foregroundColor(.white.opacity(0.8))
-                            Text("\(viewModel.score)")
-                                .font(.title)
-                                .fontWeight(.bold)
-                                .foregroundColor(.white)
-                            if viewModel.currentStreak >= 3 {
-                                Text(String(format: NSLocalizedString("game_chain", comment: "Chain label"), viewModel.currentStreak))
-                                    .font(.caption2)
-                                    .foregroundColor(.yellow)
-                            }
-                        }
-                        .accessibilityElement(children: .combine)
-                        .accessibilityLabel(NSLocalizedString("accessibility_current_score", comment: "Current score accessibility").replacingOccurrences(of: "%d", with: "\(viewModel.score)") + (viewModel.currentStreak >= 3 ? String(format: NSLocalizedString("accessibility_chain_info", comment: "Chain info accessibility"), viewModel.currentStreak) : ""))
-                        
-                        Spacer()
-                        
-                        VStack(alignment: .center, spacing: 2) {
-                            if viewModel.gameSettings.gameMode == "numbered" {
-                                // レベル表示
-                                HStack(spacing: 4) {
-                                    Text(String(format: NSLocalizedString("game_level", comment: "Level label"), viewModel.currentLevel))
-                                        .font(.caption2)
-                                        .fontWeight(.bold)
-                                        .foregroundColor(.orange)
-                                    if viewModel.perfectChain > 0 {
-                                        Text(String(format: NSLocalizedString("chain_multiplier_format", comment: "Perfect chain multiplier format"), viewModel.perfectChainBonusMultiplier))
-                                            .font(.caption2)
-                                            .foregroundColor(.green)
-                                    }
-                                }
-                                
-                                Text(NSLocalizedString("game_next_number", comment: "Next number label"))
-                                    .font(.caption)
-                                    .foregroundColor(.white.opacity(0.8))
-                                Text("\(viewModel.nextExpectedNumber)")
-                                    .font(.largeTitle)
-                                    .fontWeight(.bold)
-                                    .foregroundColor(.yellow)
-                                
-                                // スピードボーナス表示
-                                if viewModel.speedBonus > 1.0 {
-                                    Text(String(format: NSLocalizedString("multiplier_format", comment: "Speed bonus multiplier"), viewModel.speedBonus))
-                                        .font(.caption2)
-                                        .foregroundColor(.cyan)
-                                }
-                            } else {
-                                Text(NSLocalizedString("game_bubbles_popped", comment: "Bubbles popped label"))
-                                    .font(.caption)
-                                    .foregroundColor(.white.opacity(0.8))
-                                Text("\(viewModel.bubblesPopped)")
-                                    .font(.headline)
-                                    .fontWeight(.semibold)
-                                    .foregroundColor(.white)
-                            }
-                        }
-                        .accessibilityElement(children: .combine)
-                        .accessibilityLabel(viewModel.gameSettings.gameMode == "numbered" ? String(format: NSLocalizedString("accessibility_next_number", comment: "Next number accessibility"), viewModel.nextExpectedNumber) : String(format: NSLocalizedString("accessibility_bubbles_popped", comment: "Bubbles popped accessibility"), viewModel.bubblesPopped))
-                        
-                        Spacer()
-                        
-                        VStack(alignment: .trailing, spacing: 4) {
-                            Text(NSLocalizedString("game_time_remaining", comment: "Time remaining label"))
-                                .font(.caption)
-                                .foregroundColor(.white.opacity(0.8))
-                            Text(String(format: NSLocalizedString("seconds_format", comment: "Seconds format"), Int(viewModel.timeRemaining)))
-                                .font(.title)
-                                .fontWeight(.bold)
-                                .foregroundColor(viewModel.timeRemaining <= 10 ? .red : .white)
-                        }
-                        .accessibilityElement(children: .combine)
-                        .accessibilityLabel(String(format: NSLocalizedString("accessibility_time_remaining", comment: "Time remaining accessibility"), Int(viewModel.timeRemaining)) + (viewModel.timeRemaining <= 10 ? NSLocalizedString("accessibility_time_warning", comment: "Time warning accessibility") : ""))
-                        
-                        // ポーズボタンをHUD領域に移動
-                        if viewModel.gameState == .playing {
-                            Button(action: {
-                                viewModel.pauseGame()
-                            }) {
-                                Image(systemName: "pause.circle.fill")
-                                    .font(.title2)
-                                    .foregroundColor(.white)
-                                    .padding(8)
-                                    .background(Color.black.opacity(0.5))
-                                    .clipShape(Circle())
-                            }
-                            .accessibilityLabel(NSLocalizedString("accessibility_pause", comment: "Pause accessibility"))
-                            .accessibilityHint(NSLocalizedString("accessibility_pause_hint", comment: "Pause hint accessibility"))
-                            .accessibilityAddTraits(.isButton)
-                        }
+                    if viewModel.isRelaxMode {
+                        relaxHUD
+                    } else {
+                        challengeHUD
                     }
-                    .padding()
-                    .background(
-                        RoundedRectangle(cornerRadius: 15)
-                            .fill(Color.black.opacity(0.4))
-                            .shadow(radius: 5)
-                    )
-                    .padding(.horizontal)
-                    
-                    // プログレスバー（時間）
-                    ProgressView(value: viewModel.timeRemaining, total: viewModel.gameSettings.gameTime)
-                        .progressViewStyle(LinearProgressViewStyle())
-                        .scaleEffect(x: 1, y: 2, anchor: .center)
-                        .accentColor(viewModel.timeRemaining <= 10 ? .red : .cyan)
-                        .padding(.horizontal)
                     
                     Spacer()
                     
@@ -159,6 +57,154 @@ struct GameView: View {
             .onChange(of: geometry.size) { _, newSize in
                 viewModel.updateScreenBounds(CGRect(origin: .zero, size: newSize))
             }
+        }
+    }
+
+    // チャレンジ中の HUD（スコア・連鎖・レベル・残り時間・プログレスバー）
+    @ViewBuilder
+    private var challengeHUD: some View {
+        HStack {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(NSLocalizedString("game_score", comment: "Score label"))
+                    .font(.caption)
+                    .foregroundColor(.white.opacity(0.8))
+                Text("\(viewModel.score)")
+                    .font(.title)
+                    .fontWeight(.bold)
+                    .foregroundColor(.white)
+                if viewModel.currentStreak >= 3 {
+                    Text(String(format: NSLocalizedString("game_chain", comment: "Chain label"), viewModel.currentStreak))
+                        .font(.caption2)
+                        .foregroundColor(.yellow)
+                }
+            }
+            .accessibilityElement(children: .combine)
+            .accessibilityLabel(NSLocalizedString("accessibility_current_score", comment: "Current score accessibility").replacingOccurrences(of: "%d", with: "\(viewModel.score)") + (viewModel.currentStreak >= 3 ? String(format: NSLocalizedString("accessibility_chain_info", comment: "Chain info accessibility"), viewModel.currentStreak) : ""))
+            
+            Spacer()
+            
+            VStack(alignment: .center, spacing: 2) {
+                if viewModel.gameSettings.gameMode == "numbered" {
+                    // レベル表示
+                    HStack(spacing: 4) {
+                        Text(String(format: NSLocalizedString("game_level", comment: "Level label"), viewModel.currentLevel))
+                            .font(.caption2)
+                            .fontWeight(.bold)
+                            .foregroundColor(.orange)
+                        if viewModel.perfectChain > 0 {
+                            Text(String(format: NSLocalizedString("chain_multiplier_format", comment: "Perfect chain multiplier format"), viewModel.perfectChainBonusMultiplier))
+                                .font(.caption2)
+                                .foregroundColor(.green)
+                        }
+                    }
+                    
+                    Text(NSLocalizedString("game_next_number", comment: "Next number label"))
+                        .font(.caption)
+                        .foregroundColor(.white.opacity(0.8))
+                    Text("\(viewModel.nextExpectedNumber)")
+                        .font(.largeTitle)
+                        .fontWeight(.bold)
+                        .foregroundColor(.yellow)
+                    
+                    // スピードボーナス表示
+                    if viewModel.speedBonus > 1.0 {
+                        Text(String(format: NSLocalizedString("multiplier_format", comment: "Speed bonus multiplier"), viewModel.speedBonus))
+                            .font(.caption2)
+                            .foregroundColor(.cyan)
+                    }
+                } else {
+                    Text(NSLocalizedString("game_bubbles_popped", comment: "Bubbles popped label"))
+                        .font(.caption)
+                        .foregroundColor(.white.opacity(0.8))
+                    Text("\(viewModel.bubblesPopped)")
+                        .font(.headline)
+                        .fontWeight(.semibold)
+                        .foregroundColor(.white)
+                }
+            }
+            .accessibilityElement(children: .combine)
+            .accessibilityLabel(viewModel.gameSettings.gameMode == "numbered" ? String(format: NSLocalizedString("accessibility_next_number", comment: "Next number accessibility"), viewModel.nextExpectedNumber) : String(format: NSLocalizedString("accessibility_bubbles_popped", comment: "Bubbles popped accessibility"), viewModel.bubblesPopped))
+            
+            Spacer()
+            
+            VStack(alignment: .trailing, spacing: 4) {
+                Text(NSLocalizedString("game_time_remaining", comment: "Time remaining label"))
+                    .font(.caption)
+                    .foregroundColor(.white.opacity(0.8))
+                Text(String(format: NSLocalizedString("seconds_format", comment: "Seconds format"), Int(viewModel.timeRemaining)))
+                    .font(.title)
+                    .fontWeight(.bold)
+                    .foregroundColor(viewModel.timeRemaining <= 10 ? .red : .white)
+            }
+            .accessibilityElement(children: .combine)
+            .accessibilityLabel(String(format: NSLocalizedString("accessibility_time_remaining", comment: "Time remaining accessibility"), Int(viewModel.timeRemaining)) + (viewModel.timeRemaining <= 10 ? NSLocalizedString("accessibility_time_warning", comment: "Time warning accessibility") : ""))
+            
+            pauseButton
+        }
+        .padding()
+        .background(
+            RoundedRectangle(cornerRadius: 15)
+                .fill(Color.black.opacity(0.4))
+                .shadow(radius: 5)
+        )
+        .padding(.horizontal)
+        
+        // プログレスバー（時間）
+        ProgressView(value: viewModel.timeRemaining, total: viewModel.gameSettings.gameTime)
+            .progressViewStyle(LinearProgressViewStyle())
+            .scaleEffect(x: 1, y: 2, anchor: .center)
+            .accentColor(viewModel.timeRemaining <= 10 ? .red : .cyan)
+            .padding(.horizontal)
+    }
+
+    // のんびり中の HUD: 割った数とポーズボタンだけ（急かすものは出さない）
+    private var relaxHUD: some View {
+        HStack {
+            HStack(spacing: 8) {
+                Image(systemName: "bubbles.and.sparkles.fill")
+                    .font(.title2)
+                    .foregroundColor(.white)
+                Text("\(viewModel.bubblesPopped)")
+                    .font(.title2)
+                    .fontWeight(.bold)
+                    .foregroundColor(.white)
+                    .monospacedDigit()
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(String(format: NSLocalizedString("accessibility_bubbles_popped", comment: "Bubbles popped accessibility"), viewModel.bubblesPopped))
+            .accessibilityIdentifier("relaxPoppedCount")
+
+            Spacer()
+
+            pauseButton
+        }
+        .padding()
+        .background(
+            RoundedRectangle(cornerRadius: 15)
+                .fill(Color.black.opacity(0.4))
+                .shadow(radius: 5)
+        )
+        .padding(.horizontal)
+    }
+
+    // ポーズボタン（チャレンジ・のんびりで共通）
+    @ViewBuilder
+    private var pauseButton: some View {
+        if viewModel.gameState == .playing {
+            Button(action: {
+                viewModel.pauseGame()
+            }) {
+                Image(systemName: "pause.circle.fill")
+                    .font(.title2)
+                    .foregroundColor(.white)
+                    .padding(8)
+                    .background(Color.black.opacity(0.5))
+                    .clipShape(Circle())
+            }
+            .accessibilityLabel(NSLocalizedString("accessibility_pause", comment: "Pause accessibility"))
+            .accessibilityHint(NSLocalizedString("accessibility_pause_hint", comment: "Pause hint accessibility"))
+            .accessibilityAddTraits(.isButton)
+            .accessibilityIdentifier("gamePauseButton")
         }
     }
 }

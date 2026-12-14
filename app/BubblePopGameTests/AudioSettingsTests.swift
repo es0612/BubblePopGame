@@ -21,19 +21,21 @@ final class SpyAudioService: AudioService {
     var isPaused: Bool = false
     var isFadingOut: Bool = false
     var resumeCount = 0
+    private(set) var playedSFX: [String] = []
+    private(set) var fadeOutCount = 0
 
     func playBGM(name: String, loop: Bool) { playedTracks.append(name) }
     func playBGMTrack(_ track: String, loop: Bool) { playedTracks.append(track) }
     func setBGMEnabled(_ enabled: Bool) { isBGMEnabled = enabled }
     func setSFXEnabled(_ enabled: Bool) { isSFXEnabled = enabled }
-    func playSFX(name: String) {}
+    func playSFX(name: String) { playedSFX.append(name) }
     func setVolume(_ volume: Float) {}
     func setBGMVolume(_ volume: Float) { bgmVolumes.append(volume) }
     func setSFXVolume(_ volume: Float) { sfxVolumes.append(volume) }
     func toggleMute() {}
     func stopAllSounds() {}
     func stopBGM() {}
-    func fadeOutBGM(duration: TimeInterval) {}
+    func fadeOutBGM(duration: TimeInterval) { fadeOutCount += 1 }
     func pauseBGM() {}
     func resumeBGM() { resumeCount += 1 }
 }

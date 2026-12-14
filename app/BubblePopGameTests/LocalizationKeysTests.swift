@@ -58,13 +58,21 @@ struct LocalizationKeysTests {
         "settings_time_limit",
     ]
 
+    /// のんびりモード（#93）で新規追加したキー
+    private let relaxModeKeys = [
+        "menu_relax_start",
+        "menu_challenge_start_format",
+        "accessibility_relax_start_hint",
+        "gameover_relax_popped_format",
+    ]
+
     private let localizations = ["ja", "en", "Base"]
 
     @Test("全ロケールに新規キーと再利用キーが存在する")
     func requiredKeysExistInAllLocalizations() throws {
         for loc in localizations {
             let dict = try #require(strings(for: loc), "\(loc).lproj/Localizable.strings が読み込めない")
-            for key in newKeys + reusedKeys {
+            for key in newKeys + relaxModeKeys + reusedKeys {
                 #expect(dict[key] != nil, "キー '\(key)' が \(loc) に存在しない")
                 // 値が空でないこと（空文字は実質欠落）
                 #expect(dict[key]?.isEmpty == false, "キー '\(key)' の \(loc) 値が空")

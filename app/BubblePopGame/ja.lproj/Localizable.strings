@@ -15,7 +15,8 @@
 // MARK: - Menu Screen
 "game_title" = "シャボン玉消しゲーム";
 "launch_subtitle" = "Bubble Pop Game";
-"menu_start_game" = "ゲーム開始";
+"menu_relax_start" = "のんびり あそぶ";
+"menu_challenge_start_format" = "%dびょう チャレンジ";
 "menu_settings" = "設定";
 "menu_high_score" = "ハイスコア";
 "menu_back_to_menu" = "メニューに戻る";
@@ -42,6 +43,7 @@
 "gameover_detailed_stats" = "詳細統計";
 "gameover_play_time" = "プレイ時間";
 "gameover_stats_title" = "ゲーム統計";
+"gameover_relax_popped_format" = "%dこ われたね！";
 
 // MARK: - High Score Screen
 "highscore_title" = "ハイスコア";
@@ -134,7 +136,7 @@
 // MARK: - Accessibility
 "accessibility_game_title" = "シャボン玉消しゲーム";
 "accessibility_game_title_hint" = "ゲームのメインタイトルです";
-"accessibility_start_game" = "ゲーム開始";
+"accessibility_relax_start_hint" = "タップすると、時間制限なしでシャボン玉を割れます";
 "accessibility_start_game_hint" = "タップするとゲームが開始されます";
 "accessibility_settings" = "設定";
 "accessibility_settings_hint" = "ゲームの設定を変更できます";

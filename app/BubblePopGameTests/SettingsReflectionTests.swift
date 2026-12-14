@@ -18,6 +18,8 @@ final class SpyBubbleService: BubbleService {
     private let wrapped: BubbleServiceImpl
     private(set) var updateBubbleConfigCallCount = 0
     private(set) var lastConfig: (minRadius: Double, maxRadius: Double, animationSpeed: Double)?
+    private(set) var lastMinimumSpeed: Double?
+    private(set) var updateBubblesCallCount = 0
 
     init(screenBounds: CGRect) {
         wrapped = BubbleServiceImpl(screenBounds: screenBounds)
@@ -30,6 +32,7 @@ final class SpyBubbleService: BubbleService {
         wrapped.createNumberedBubble(at: position, number: number)
     }
     func updateBubbles(_ bubbles: inout [Bubble]) {
+        updateBubblesCallCount += 1
         wrapped.updateBubbles(&bubbles)
     }
     func checkCollision(at point: CGPoint, in bubbles: [Bubble]) -> Bubble? {
@@ -49,6 +52,10 @@ final class SpyBubbleService: BubbleService {
     }
     func updateScreenBounds(_ bounds: CGRect) {
         wrapped.updateScreenBounds(bounds)
+    }
+    func setMinimumSpeed(_ pointsPerSecond: Double) {
+        lastMinimumSpeed = pointsPerSecond
+        wrapped.setMinimumSpeed(pointsPerSecond)
     }
     func updateBubbleConfig(minRadius: Double, maxRadius: Double, animationSpeed: Double) {
         updateBubbleConfigCallCount += 1
