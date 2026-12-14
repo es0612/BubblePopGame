@@ -10,7 +10,7 @@
 
 **Spec:** `docs/superpowers/specs/2026-12-13-relax-mode-design.md`
 
-**実装中に足したもの（2026-12-13〜14。この計画の Task 1〜6 には書いていない）:** Task 6 の確認で、大きい文字のメニューの切れ（`cab7ac9`・`2657593`）と、描画が遊ぶほど遅くなる不具合が見つかった。後者は Task 7（`7ad8adf`: `BubbleView` の積み上がるアニメーションを消す）、Task 8（`f0eeada`: ゲームの更新を 1 秒 60 回までに抑える）、Task 9（`a68cb23`: 泡の速さの下限をチャレンジにも付ける。PO の決定）として入れた。下の「チャレンジの泡の動きは変えない」に当たる記述は、Task 9 で変わっている。経緯と数字は設計書の「実装中に分かったこと」。
+**実装中に足したもの（2026-12-13〜14。この計画の Task 1〜6 には書いていない）:** Task 6 の確認で、大きい文字のメニューの切れ（`cab7ac9`・`2657593`）と、描画が遊ぶほど遅くなる不具合が見つかった。後者は Task 7（`7ad8adf`: `BubbleView` の積み上がるアニメーションを消す）、Task 8（`f0eeada`: ゲームの更新を 1 秒 60 回までに抑える）、Task 9（`a68cb23`: 泡の速さの下限をチャレンジにも付ける。PO の決定）として入れた。あわせて、ゲームを二重に始めても更新とタイマーが 1 本だけになるようにした（コミット A `a6675dd`）。下の「チャレンジの泡の動きは変えない」に当たる記述は、Task 9 で変わっている。経緯と数字は設計書の「実装中に分かったこと」。
 
 ## Global Constraints
 
@@ -18,7 +18,7 @@
 - のんびりを遊んでも `GameSettings.gameMode` を書き換えない（`mainContext` の autosave で保存されてしまうため）
 - のんびりでは、ハイスコアも統計も 1 件も保存しない。終了の効果音（`game_over`）と振動（`triggerErrorFeedback`）を出さない
 - のんびりでは `timeRemaining` を減らさない（始めの値のまま）
-- 泡の速さの下限は 1 秒あたり **12pt**。チャレンジは下限 0（今の動きのまま）
+- 泡の速さの下限は 1 秒あたり **12pt**。~~チャレンジは下限 0（今の動きのまま）~~ → Task 9 で全部の遊び方に 12pt
 - 画面の自動ロックには触らない（`isIdleTimerDisabled` を足さない）
 - チャレンジのボタンの識別子は `mainMenuGameStart` のまま。設定は `mainMenuSettings`、ハイスコアは `mainMenuHighScore` のまま
 - 文言は ja / en / Base の 3 ファイルに同じキーで足す。`%d` には必ず `Int` を渡す
@@ -48,7 +48,7 @@ xcodebuild test -project app/BubblePopGame.xcodeproj -scheme BubblePopGame \
 
 0. **Release（TestFlight・配信版）で「のんびり」を押す** → DEBUG と同じく時間で終わらない。今の `effectiveGameMode` は `#if DEBUG … #else … #endif` の形なので、のんびりの判定を DEBUG 側の枝に書くと、ユニットテストも Debug の確認も全部通ったまま、配信版だけ 30 秒のチャレンジになる（Task 2 の Interfaces の決まり、Task 6 Step 6 の Release のプローブ）
 1. **設定が「数字順」の人が「のんびり」を押す** → 数字の泡が 1 つも出ず、時間のペナルティも付かない（Task 2 `relaxIgnoresNumberedSetting`）
-2. **のんびりの後にチャレンジを遊ぶ（2 周目）** → 時間切れで終わり、ハイスコアが 1 件増え、泡の速さの下限が 0 に戻っている（Task 2 `challengeAfterRelaxEndsAndSaves`、`minimumSpeedFollowsSession`）
+2. **のんびりの後にチャレンジを遊ぶ（2 周目）** → 時間切れで終わり、ハイスコアが 1 件増え、~~泡の速さの下限が 0 に戻っている（`minimumSpeedFollowsSession`）~~ → 下限は 12 のまま（`minimumSpeedIsSetInEveryMode`）（Task 2 `challengeAfterRelaxEndsAndSaves`）
 3. **のんびり中にポーズして再開する／ポーズから終了する** → 再開後ものんびりのまま時間で終わらない。終了しても保存も「エラー」の振動も出ない（Task 2 `pauseResumeKeepsRelax`、`relaxEndSavesNothing`）
 4. **画面サイズが届く前に「のんびり」を押す（#23 の保留）** → サイズが届いたとき、チャレンジではなくのんびりで始まる（Task 2 `pendingStartKeepsRelax`）
 5. **速さが 0・負の下限・数でない値（NaN）の泡** → 0 の泡は下限の速さで動き出し、NaN を他へ広げず、下限 0 以下では何も変えない（Task 1 `zeroVelocityGetsFallbackDirection`、`nonFiniteVelocityIsReplaced`、`nonPositiveFloorChangesNothing`）

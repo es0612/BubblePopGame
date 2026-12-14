@@ -2,7 +2,7 @@
 //  BubbleDrift.swift
 //  BubblePopGame
 //
-//  Issue #93: のんびりモードで泡が止まらないよう、速さの下限を保つ純粋な関数。
+//  Issue #93: どの遊び方でも泡が止まらないよう、速さの下限を保つ純粋な関数。
 //
 
 import Foundation

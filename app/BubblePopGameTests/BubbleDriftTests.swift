@@ -2,7 +2,7 @@
 //  BubbleDriftTests.swift
 //  BubblePopGameTests
 //
-//  Issue #93: のんびりモードで泡が止まらないよう、速さに下限を置くテスト
+//  Issue #93: どの遊び方でも泡が止まらないよう、速さに下限を置くテスト
 //
 
 import Testing
@@ -43,7 +43,7 @@ struct BubbleDriftTests {
         for _ in 0..<1_800 { service.updateBubbles(&bubbles) }          // 60fps の 30 秒ぶん
         #expect(bubbles.allSatisfy { hypot($0.velocity.dx, $0.velocity.dy) >= 11.999 })
     }
-    @Test func withoutFloorBehaviourIsUnchanged() {                       // チャレンジは今のまま
+    @Test func withoutFloorBehaviourIsUnchanged() {                       // 下限 0 を渡したときは何も変えない（今はどの遊び方も 12 を渡す）
         let service = BubbleServiceImpl(screenBounds: CGRect(x: 0, y: 0, width: 400, height: 800))
         var bubbles = [Bubble(position: CGPoint(x: 200, y: 400), velocity: CGVector(dx: 10, dy: 0), radius: 30,
                               type: .normal, number: nil, color: .blue, alpha: 1.0, animationPhase: 0)]
