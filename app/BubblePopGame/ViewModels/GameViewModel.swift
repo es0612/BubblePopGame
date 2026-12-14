@@ -753,6 +753,7 @@ class GameViewModel {
     }
     
     private func startGameLoop() {
+        stopGameLoop() // 二重に始まっても 1 本だけにする
         displayLink = CADisplayLink(target: self, selector: #selector(updateGame))
         // 泡の動き（BubbleService の /60.0 と 1 フレームごとの減衰）は 1 秒 60 回の呼び出しを前提にしている。
         // 何も指定しないと iPad Pro（ProMotion）では 120 回まで呼ばれ、泡が 2 倍速くなりうるので 60 回までに抑える（#93）。
@@ -782,6 +783,7 @@ class GameViewModel {
     }
     
     private func startGameTimer() {
+        stopGameTimer() // 二重に始まっても 1 本だけにする
         gameTimer = Timer.scheduledTimer(withTimeInterval: 0.1, repeats: true) { [weak self] _ in
             Task { @MainActor in
                 self?.updateGameTimer()

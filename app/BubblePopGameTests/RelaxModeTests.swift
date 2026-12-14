@@ -297,4 +297,35 @@ struct RelaxModeTests {
     func relaxIsAValidDebugGameMode() {
         #expect(GameMode(rawValue: "relax") == .relax)
     }
+
+    // MARK: - 二重開始（更新とタイマーが 1 本だけ）
+    // 実時間を使うので「上限だけ」を見る。1 本なら 60 回/秒・0.1 秒ずつ、2 本なら約 2 倍になる。
+
+    @Test("2 回続けて始めても、泡の更新は 1 秒 60 回を大きく超えない")
+    func doubleStartKeepsOneGameLoop() async throws {
+        let f = try Self.make()
+        f.vm.startRelaxGame()
+        f.vm.startRelaxGame()
+        let before = f.bubble.updateBubblesCallCount
+        let start = ContinuousClock.now
+        try await Task.sleep(for: .seconds(1))
+        let elapsed = (ContinuousClock.now - start) / .seconds(1)
+        let perSecond = Double(f.bubble.updateBubblesCallCount - before) / elapsed
+        f.vm.pauseGame()
+        #expect(perSecond <= 80)
+    }
+
+    @Test("チャレンジを 2 回続けて始めても、残り時間は実時間の 1.5 倍を超えて減らない")
+    func doubleStartKeepsOneGameTimer() async throws {
+        let f = try Self.make(gameTime: 60)
+        f.vm.startChallengeGame()
+        f.vm.startChallengeGame()
+        let before = f.vm.timeRemaining
+        let start = ContinuousClock.now
+        try await Task.sleep(for: .seconds(1))
+        let elapsed = (ContinuousClock.now - start) / .seconds(1)
+        let used = before - f.vm.timeRemaining
+        f.vm.pauseGame()
+        #expect(used <= elapsed * 1.5)
+    }
 }
