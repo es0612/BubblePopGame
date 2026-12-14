@@ -10,6 +10,8 @@
 
 **Spec:** `docs/superpowers/specs/2026-12-13-relax-mode-design.md`
 
+**実装中に足したもの（2026-12-13〜14。この計画の Task 1〜6 には書いていない）:** Task 6 の確認で、大きい文字のメニューの切れ（`cab7ac9`・`2657593`）と、描画が遊ぶほど遅くなる不具合が見つかった。後者は Task 7（`7ad8adf`: `BubbleView` の積み上がるアニメーションを消す）、Task 8（`f0eeada`: ゲームの更新を 1 秒 60 回までに抑える）、Task 9（`a68cb23`: 泡の速さの下限をチャレンジにも付ける。PO の決定）として入れた。下の「チャレンジの泡の動きは変えない」に当たる記述は、Task 9 で変わっている。経緯と数字は設計書の「実装中に分かったこと」。
+
 ## Global Constraints
 
 - 配信先の下限は `IPHONEOS_DEPLOYMENT_TARGET = 17.0` のまま。使う SF Symbols は `bubbles.and.sparkles.fill`（iOS 16.0 から）と `timer`（iOS 13.0 から）
