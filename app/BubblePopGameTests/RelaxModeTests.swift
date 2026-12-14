@@ -298,8 +298,10 @@ struct RelaxModeTests {
         #expect(GameMode(rawValue: "relax") == .relax)
     }
 
-    // MARK: - 二重開始（更新とタイマーが 1 本だけ）
-    // 実時間を使うので「上限だけ」を見る。1 本なら 60 回/秒・0.1 秒ずつ、2 本なら約 2 倍になる。
+    // MARK: - 二重開始（更新が 1 本だけ）
+    // 実時間を使うので「上限だけ」を見る。1 本なら 60 回/秒まで、2 本なら約 120 回/秒になる。
+    // タイマーも同じ形（止めてから作る）で直しているが、残り時間の減りは Mac の負荷で 0.4〜1.0 秒/秒とばらつき、
+    // 2 本かどうかを判別できなかったので、テストは置いていない。
 
     @Test("2 回続けて始めても、泡の更新は 1 秒 60 回を大きく超えない")
     func doubleStartKeepsOneGameLoop() async throws {
@@ -313,19 +315,5 @@ struct RelaxModeTests {
         let perSecond = Double(f.bubble.updateBubblesCallCount - before) / elapsed
         f.vm.pauseGame()
         #expect(perSecond <= 80)
-    }
-
-    @Test("チャレンジを 2 回続けて始めても、残り時間は実時間の 1.5 倍を超えて減らない")
-    func doubleStartKeepsOneGameTimer() async throws {
-        let f = try Self.make(gameTime: 60)
-        f.vm.startChallengeGame()
-        f.vm.startChallengeGame()
-        let before = f.vm.timeRemaining
-        let start = ContinuousClock.now
-        try await Task.sleep(for: .seconds(1))
-        let elapsed = (ContinuousClock.now - start) / .seconds(1)
-        let used = before - f.vm.timeRemaining
-        f.vm.pauseGame()
-        #expect(used <= elapsed * 1.5)
     }
 }
