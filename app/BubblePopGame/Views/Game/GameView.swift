@@ -14,26 +14,38 @@ struct GameView: View {
     var body: some View {
         GeometryReader { geometry in
             ZStack {
-                // Background
-                LinearGradient(colors: [.blue.opacity(0.3), .cyan.opacity(0.1)], 
-                              startPoint: .top, endPoint: .bottom)
-                
-                // Bubbles
-                ForEach(viewModel.bubbles) { bubble in
-                    BubbleView(bubble: bubble)
-                }
-                .animation(.spring(response: 0.5, dampingFraction: 0.8), value: viewModel.bubbles.count)
-                
-                // Particle Effects
-                ParticleEffectView(viewModel: particleEffectViewModel)
-                
-                // HUD
-                VStack {
-                    if viewModel.isRelaxMode {
-                        relaxHUD
-                    } else {
-                        challengeHUD
+                // 遊ぶ場所（背景・泡・パーティクル）。泡を割るタッチはこの層だけで受ける（#137）
+                ZStack {
+                    // Background
+                    LinearGradient(colors: [.blue.opacity(0.3), .cyan.opacity(0.1)], 
+                                  startPoint: .top, endPoint: .bottom)
+                    
+                    // Bubbles
+                    ForEach(viewModel.bubbles) { bubble in
+                        BubbleView(bubble: bubble)
                     }
+                    .animation(.spring(response: 0.5, dampingFraction: 0.8), value: viewModel.bubbles.count)
+                    
+                    // Particle Effects
+                    ParticleEffectView(viewModel: particleEffectViewModel)
+                }
+                .onTouchDown { location in
+                    // 指を離したときでなく、置いた瞬間に割る（#94）
+                    viewModel.handleBubbleTap(at: location)
+                }
+                
+                // HUD（遊ぶ場所の上の兄弟の層）
+                VStack {
+                    // HUD の帯はタッチを受け止め、下の遊ぶ場所に通さない。
+                    // ポーズボタンを押したとき、ポーズより先に「泡をたたいた」扱いになるのを防ぐ（#137）
+                    VStack {
+                        if viewModel.isRelaxMode {
+                            relaxHUD
+                        } else {
+                            challengeHUD
+                        }
+                    }
+                    .contentShape(Rectangle())
                     
                     Spacer()
                     
@@ -42,10 +54,6 @@ struct GameView: View {
                         PauseOverlayView(gameViewModel: viewModel)
                     }
                 }
-            }
-            .onTouchDown { location in
-                // 指を離したときでなく、置いた瞬間に割る（#94）
-                viewModel.handleBubbleTap(at: location)
             }
             .onAppear {
                 viewModel.updateScreenBounds(geometry.frame(in: .local))
