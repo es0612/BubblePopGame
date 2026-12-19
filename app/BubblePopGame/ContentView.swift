@@ -188,6 +188,12 @@ struct ContentView: View {
             viewModel.successfulTaps = 96
             viewModel.timeRemaining = 0
             viewModel.gameState = .gameOver
+        case "result-relax":
+            // のんびりの終わりの画面（#144 の確認用）。画面の大きさが未設定なので startRelaxGame は
+            // 遊び方を のんびり にするだけで開始を保留し、GameView が出ないので保留のまま終わる
+            viewModel.startRelaxGame()
+            viewModel.bubblesPopped = 1234
+            viewModel.gameState = .gameOver
         case "settings":
             viewModel.gameState = .settings
         case "highscore":

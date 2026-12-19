@@ -92,7 +92,7 @@ struct GameView: View {
             Spacer()
             
             VStack(alignment: .center, spacing: 2) {
-                if viewModel.gameSettings.gameMode == "numbered" {
+                if viewModel.isNumberedMode {
                     // レベル表示
                     HStack(spacing: 4) {
                         Text(String(format: NSLocalizedString("game_level", comment: "Level label"), viewModel.currentLevel))
@@ -131,7 +131,7 @@ struct GameView: View {
                 }
             }
             .accessibilityElement(children: .combine)
-            .accessibilityLabel(viewModel.gameSettings.gameMode == "numbered" ? String(format: NSLocalizedString("accessibility_next_number", comment: "Next number accessibility"), viewModel.nextExpectedNumber) : String(format: NSLocalizedString("accessibility_bubbles_popped", comment: "Bubbles popped accessibility"), viewModel.bubblesPopped))
+            .accessibilityLabel(viewModel.isNumberedMode ? String(format: NSLocalizedString("accessibility_next_number", comment: "Next number accessibility"), viewModel.nextExpectedNumber) : String(format: NSLocalizedString("accessibility_bubbles_popped", comment: "Bubbles popped accessibility"), viewModel.bubblesPopped))
             
             Spacer()
             
@@ -177,6 +177,9 @@ struct GameView: View {
                     .fontWeight(.bold)
                     .foregroundColor(.white)
                     .monospacedDigit()
+                    // 数は折り返さず、桁が増えたら縮めて 1 行に収める（#144）
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(String(format: NSLocalizedString("accessibility_bubbles_popped", comment: "Bubbles popped accessibility"), viewModel.bubblesPopped))

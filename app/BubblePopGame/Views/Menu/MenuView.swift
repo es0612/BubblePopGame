@@ -108,7 +108,7 @@ struct MenuView: View {
                                 .fontWeight(.semibold)
                                 .foregroundColor(Color.blue.accessible())
                                 .padding()
-                                .frame(maxWidth: .infinity)
+                                .frame(maxWidth: .infinity, maxHeight: .infinity)
                                 .background(Color.blue.accessible().opacity(0.1))
                                 .cornerRadius(10)
                         }
@@ -131,7 +131,7 @@ struct MenuView: View {
                                 .fontWeight(.semibold)
                                 .foregroundColor(Color.purple.accessible())
                                 .padding()
-                                .frame(maxWidth: .infinity)
+                                .frame(maxWidth: .infinity, maxHeight: .infinity)
                                 .background(Color.purple.accessible().opacity(0.1))
                                 .cornerRadius(10)
                         }
@@ -141,6 +141,8 @@ struct MenuView: View {
                         .accessibilityHint(NSLocalizedString("accessibility_high_score_hint", comment: "High score hint"))
                         .accessibilityAddTraits(.isButton)
                     }
+                    // 片方だけ 2 行になっても、2 つのボタンの高さをそろえる（#144）
+                    .fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(.horizontal, 40)
             
