@@ -67,6 +67,27 @@ struct DebugOverrideTests {
         #expect(vm.gameSettings.gameMode == "normal")
     }
 
+    @Test("HUD の数字順の出し分けは、DEBUG override を反映する（#145）")
+    func numberedHUDFollowsOverride() throws {
+        let vm = try Self.makeViewModel(gameMode: "normal")
+        let before = vm.isNumberedMode
+        vm.debugGameModeOverride = "numbered"
+        #expect(before == false)
+        #expect(vm.isNumberedMode == true,
+                "--game-mode=numbered で始めたとき、HUD に「次の数字」が出る")
+    }
+
+    @Test("設定が数字順でも、のんびりの間は HUD を数字順にしない（#145）")
+    func numberedHUDOffDuringRelax() throws {
+        let vm = try Self.makeViewModel(gameMode: "numbered")
+        let before = vm.isNumberedMode
+        vm.updateScreenBounds(CGRect(x: 0, y: 0, width: 400, height: 800))
+        vm.startRelaxGame()
+        #expect(before == true)
+        #expect(vm.isNumberedMode == false)
+        vm.pauseGame()
+    }
+
     @Test("startGame の timeRemaining が override 値で初期化される（実効値が read される）")
     func startGameUsesOverriddenTime() throws {
         let vm = try Self.makeViewModel(gameTime: 60)

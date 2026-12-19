@@ -21,6 +21,34 @@ final class BubblePopGameUITests: XCTestCase {
     }
     
     // MARK: - ハッピーパステスト
+
+    /// #144: 文字サイズ最大でも、終わりの画面の「メニューに戻る」まで届いて押せる（チャレンジ・のんびり）
+    func testGameOverButtonsReachableAtLargestTextSize() throws {
+        for screen in ["result", "result-relax"] {
+            app.launchArguments = ["--screenshot=\(screen)",
+                                   "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
+            app.launch()
+
+            let back = app.buttons["gameOverBackToMenu"]
+            XCTAssertTrue(back.waitForExistence(timeout: 10.0), "\(screen): メニューに戻るボタンが無い")
+            var swipes = 0
+            while !back.isHittable && swipes < 6 {
+                app.swipeUp()
+                swipes += 1
+            }
+            XCTAssertTrue(back.isHittable, "\(screen): スクロールしてもメニューに戻るボタンに届かない")
+            app.swipeUp() // いちばん下まで送り、ボタンの文字が全部写るようにする
+            let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+            shot.name = "gameover-ax-\(screen)"
+            shot.lifetime = .keepAlways
+            add(shot)
+
+            sleep(1) // 終わりの画面のボタンは表示から 0.7 秒押せない（#36）
+            back.tap()
+            XCTAssertTrue(app.buttons["mainMenuRelaxStart"].waitForExistence(timeout: 5.0), "\(screen): メニューに着かない")
+            app.terminate()
+        }
+    }
     
     func testAppLaunchAndMenuNavigation() throws {
         // アプリ起動

@@ -11,6 +11,23 @@ struct GameOverView: View {
     let viewModel: GameViewModel
     @State private var showingStats = false
     @State private var buttonsEnabled = false   // #36: GO直後の流れ弾タップ防止
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    /// アクセシビリティの文字サイズか（#144: メニューと同じく、絵を文字の上に置き、行数の上限を外す）
+    private var isAX: Bool { dynamicTypeSize.isAccessibilitySize }
+
+    /// ボタンの中身（絵と文字）の並べ方。大きい文字では縦に並べる
+    private var buttonLabelLayout: AnyLayout {
+        isAX ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout())
+    }
+
+    /// ボタンの文字。標準では 2 行まで・縮めて収め、大きい文字では全文を出す
+    private func buttonText(_ key: String, comment: String) -> some View {
+        Text(NSLocalizedString(key, comment: comment))
+            .lineLimit(isAX ? nil : 2)
+            .minimumScaleFactor(isAX ? 1.0 : 0.7)
+            .multilineTextAlignment(.center)
+    }
 
     /// ゲームオーバー表示直後、この秒数だけボタンを無効化する
     private let buttonActivationDelay: TimeInterval = 0.7
@@ -21,9 +38,9 @@ struct GameOverView: View {
             viewModel.audioService.playSFX(name: "button_tap")
             viewModel.startGame()
         }) {
-            HStack {
+            buttonLabelLayout {
                 Image(systemName: "arrow.clockwise")
-                Text(NSLocalizedString("gameover_play_again", comment: "Play again button"))
+                buttonText("gameover_play_again", comment: "Play again button")
             }
             .font(.title2)
             .fontWeight(.semibold)
@@ -42,9 +59,9 @@ struct GameOverView: View {
             viewModel.audioService.playSFX(name: "button_tap")
             viewModel.gameState = .menu
         }) {
-            HStack {
+            buttonLabelLayout {
                 Image(systemName: "house")
-                Text(NSLocalizedString("menu_back_to_menu", comment: "Back to menu button"))
+                buttonText("menu_back_to_menu", comment: "Back to menu button")
             }
             .font(.title2)
             .fontWeight(.semibold)
@@ -66,6 +83,7 @@ struct GameOverView: View {
     }
 
     private var challengeBody: some View {
+        scrollable {
         VStack(spacing: 30) {
             // ゲーム終了タイトル
             VStack(spacing: 10) {
@@ -83,7 +101,7 @@ struct GameOverView: View {
             VStack(spacing: 20) {
                 ScoreCard(title: NSLocalizedString("gameover_final_score", comment: "Final score title"), value: "\(viewModel.score)", color: .orange.accessible())
                 
-                HStack(spacing: 15) {
+                (isAX ? AnyLayout(VStackLayout(spacing: 15)) : AnyLayout(HStackLayout(spacing: 15))) {
                     ScoreCard(title: NSLocalizedString("gameover_bubbles_count", comment: "Bubbles count title"), value: "\(viewModel.bubblesPopped)", color: .blue.accessible())
                     ScoreCard(title: NSLocalizedString("gameover_max_chain", comment: "Max chain title"), value: "\(viewModel.bestStreak)", color: .purple.accessible())
                 }
@@ -101,9 +119,9 @@ struct GameOverView: View {
                     showingStats.toggle()
                     viewModel.audioService.playSFX(name: "button_tap")
                 }) {
-                    HStack {
+                    buttonLabelLayout {
                         Image(systemName: "chart.bar")
-                        Text(NSLocalizedString("gameover_detailed_stats", comment: "Detailed stats button"))
+                        buttonText("gameover_detailed_stats", comment: "Detailed stats button")
                     }
                     .font(.title3)
                     .fontWeight(.semibold)
@@ -135,12 +153,14 @@ struct GameOverView: View {
             Spacer()
         }
         .padding()
+        }
         .background(gameOverBackground)
         .onAppear(perform: disableButtonsBriefly)
     }
 
     /// のんびり: 「おしまい！」と割った数だけ（スコア・正確率・詳細統計は出さない）
     private var relaxBody: some View {
+        scrollable {
         VStack(spacing: 30) {
             VStack(spacing: 10) {
                 Text(NSLocalizedString("gameover_title", comment: "Game over title"))
@@ -151,6 +171,7 @@ struct GameOverView: View {
                 Text(String(format: NSLocalizedString("gameover_relax_popped_format", comment: "Relax result: number of bubbles popped"), viewModel.bubblesPopped))
                     .font(.title)
                     .fontWeight(.bold)
+                    .multilineTextAlignment(.center)
                     .accessibilityIdentifier("relaxResultCount")
             }
 
@@ -163,8 +184,21 @@ struct GameOverView: View {
             Spacer()
         }
         .padding()
+        }
         .background(gameOverBackground)
         .onAppear(perform: disableButtonsBriefly)
+    }
+
+    /// 入りきらない分はスクロールで見せる（#144）。入るときは弾まず、標準の見た目は変えない
+    private func scrollable<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
+        let body = content()
+        return GeometryReader { geometry in
+            ScrollView {
+                body
+                    .frame(maxWidth: .infinity, minHeight: geometry.size.height, alignment: .top)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+        }
     }
 
     /// ボタン群の見た目と、押せない時間の効き方（チャレンジ・のんびり共通）

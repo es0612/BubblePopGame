@@ -116,6 +116,9 @@ class GameViewModel {
     /// のんびりの出し分けは、全部これを読む
     var isRelaxMode: Bool { effectiveGameMode == GameMode.relax.rawValue }
 
+    /// 数字順の出し分け（HUD など）は、これを読む。DEBUG override を反映し、のんびりの間は false（#145）
+    var isNumberedMode: Bool { effectiveGameMode == "numbered" }
+
     /// チャレンジの制限時間（秒）。メニューのボタン表示用
     var challengeSeconds: Int { Int(effectiveGameTime) }
 
