@@ -5,7 +5,7 @@ App Store 提出用スクショを **半自動** で再生成する手順。UI �
 ## 仕組み
 
 1. **DEBUG 起動引数 `--screenshot=<画面>`**（`ContentView.configureForScreenshot`、`#if DEBUG` 限定・リリース未影響）で、起動直後に任意画面へ直行する。`result` は見栄えのするサンプルスコアを注入。
-   - 対応画面: `menu` / `game` / `game-numbered` / `result` / `settings` / `highscore`
+   - 対応画面: `menu` / `game` / `game-numbered` / `game-relax` / `result` / `result-relax` / `settings` / `highscore`（1.1.4 のストアで使うのは `game-relax`・`menu`・`game`・`game-numbered` の 4 枚）
 2. **`simctl`** で iPhone / iPad シミュレータに各画面を表示させ生スクショを撮る（`simctl` はタップ不可なので、この起動引数で画面遷移を代替している）。
 3. **`compose_screenshots.py`**（Pillow）で「グラデ背景 + 上部の見出し（ja/en） + デバイス枠」に合成し、App Store 必須解像度（6.9" / 6.5" / iPad 13"）で出力する。
 
