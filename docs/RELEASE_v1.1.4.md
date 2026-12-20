@@ -114,4 +114,5 @@ New Relax mode: pop bubbles with no time limit. Start it from "Relax & Pop" on t
   - プロモ（en）: `New Relax mode: pop bubbles with no time limit, side by side with your little one. The 30-second Challenge and Numbered mode are still here. No ads during play.`
   - 説明文（en）の【Game Modes】: Relax / Challenge (Normal) / Challenge (Numbered) / Time Limit（Challenge）の 4 行
 - ja の保存の直後に ASC のサインインが切れ、PO がサインインし直した後に読み戻した
-- 未: スクショの差し替え（6.9"・13" × ja / en に 4 枚）、ビルドの紐付け（#140 のビルド）
+- スクショ: 6.9"・13" × ja / en の 4 枠で、1.1.3 から引き継いだ 5 枚を消して新しい 4 枚（game-relax → menu → game → game-numbered）を入れた。再読み込みで 4 枠とも 4 枚・この並び。ほかのサイズの枠は独自の画像 0 枚で、すべて新しい画像の流用（必須枠 6.1/6.3" も）。消した画像は ASC のアセットライブラリに残る。iPhone の en の見出しは目では確かめていない
+- 未: ビルドの紐付け（#140 のビルド）
