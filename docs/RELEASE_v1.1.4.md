@@ -37,7 +37,8 @@
 - [ ] Release の Archive が通る（Xcode Cloud の Archive - iOS の成功で代える）
 
 ### ストアの画像と文（`scripts/screenshots/`）
-- [ ] スクショを 1.1.4 の並びで撮り直す: `game-relax`（のんびりで遊んでいる途中）→ `menu` → `game` → `game-numbered` → `settings`。iPhone 6.9" と iPad 13" × ja / en。見出しは `compose_screenshots.py` の `JOBS`
+- [x] スクショを 1.1.4 の並びで撮り直す: `game-relax`（のんびりで遊んでいる途中）→ `menu` → `game` → `game-numbered` の 4 枚。iPhone 6.9" と iPad 13" × ja / en。見出しは `compose_screenshots.py` の `JOBS`（2026-12-20: Mac の Simulator で撮影・合成。置き場所は Mac の `~/workspace/claude/BubblePopGame-review/v114-shots-out/`。game-relax の HUD は割った数と一時停止だけ。en の 3 枚にダイナミックアイランドの黒い楕円が写り、撮り直して消えた〔原因は未確認〕）
+  - PO の決定（2026-12-20、選択式）: **4 枚にする**。5 枚目の候補だった設定の画面は iPhone で「数字順モ…」「トラッ…」と切れ、のんびりの終わりの画面は下の 7 割が空だった。設定の画面の切れは #151
   - 1.1.3 の 3 枚目「30秒で気分転換」（`result`）は外した。のんびりが主役になり、1.1.3 の「BGM で癒し」（`menu`）は入口 2 つを見せる見出しに替えた
 - [ ] キーワード: 12-12 の決定「プチプチ・癒し寄りに見直す」。「プチプチ」は 1.1.2 から入っている。「癒し」は名前に入っているので欄には入れない（`docs/app-store-metadata.md` の決まり）。足すなら「のんびり」「赤ちゃん」など。ASC を読んでから案を出す
 - [ ] 説明文: のんびりの段落を足す。「時間制限あり」だけの前提の文が残っていないか読む（CLAUDE.md の「説明文の doc と live の差を体裁で片付けない」）
