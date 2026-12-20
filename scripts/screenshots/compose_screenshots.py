@@ -23,21 +23,21 @@ CANVASES = {
     "ipad-13_2064x2752":    (2064, 2752, "ipad"),
 }
 
-# ロケールごとの (screen キー, 見出し)。並びは App Store に出る順（#78: 遊び → 安心 → 癒し → 補足）。
+# ロケールごとの (screen キー, 見出し)。並びは App Store に出る順（1.1.4: のんびり → 入口 → 安心 → 数字 → 補足。#93）。
 # 絵文字は使わない（ASC が ja/en とも「無効な文字」で拒否する）
 JOBS = {
     "ja": [
-        ("game",          "タップでぱちん！シャボン玉"),
-        ("game-numbered", "ゲーム中は広告なし。親子で遊べる"),
-        ("result",        "30秒で気分転換"),
-        ("menu",          "BGMで癒しのひととき"),
+        ("game-relax",    "時間を気にせず ぱちん！"),
+        ("menu",          "のんびりも、チャレンジも"),
+        ("game",          "ゲーム中は広告なし。親子で遊べる"),
+        ("game-numbered", "数字の順に割ってみよう"),
         ("settings",      "時間も数も好みに調整"),
     ],
     "en": [
-        ("game",          "Tap to pop the bubbles!"),
-        ("game-numbered", "No ads in play. Family fun"),
-        ("result",        "A 30-second break to refresh"),
-        ("menu",          "Relax with calming music"),
+        ("game-relax",    "Pop at your own pace"),
+        ("menu",          "Relax or take a challenge"),
+        ("game",          "No ads in play. Family fun"),
+        ("game-numbered", "Pop the numbers in order"),
         ("settings",      "Adjust time and bubbles"),
     ],
 }

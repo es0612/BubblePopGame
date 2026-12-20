@@ -27,6 +27,17 @@ struct ScreenshotGameSnapshotTests {
         #expect(vm.timeRemaining == ScreenshotGameSnapshot.normal.timeRemaining)
     }
 
+    @Test("のんびりの場面: 保留された開始を経由しても、のんびりのまま割った数が残る（#93）")
+    func relaxSnapshotSurvivesDeferredStart() throws {
+        let vm = try DebugOverrideTests.makeViewModel(gameTime: 30)
+        vm.debugScreenshotSnapshot = .relax
+        vm.startRelaxGame()                                    // screenBounds == .zero → 保留
+        vm.updateScreenBounds(CGSize(width: 402, height: 874)) // ここで実際に開始
+        #expect(vm.gameState == .playing)
+        #expect(vm.isRelaxMode)
+        #expect(vm.bubblesPopped == ScreenshotGameSnapshot.relax.bubblesPopped)
+    }
+
     @Test("注入しなければ、これまでどおり 0 から始まる")
     func noSnapshotKeepsNormalReset() throws {
         let vm = try DebugOverrideTests.makeViewModel(gameTime: 30)
@@ -45,7 +56,7 @@ struct ScreenshotGameSnapshotTests {
 
     @Test("実プレイで到達できる値になっている")
     func snapshotsAreReachable() {
-        for s in [ScreenshotGameSnapshot.normal, .numbered] {
+        for s in [ScreenshotGameSnapshot.normal, .numbered, .relax] {
             #expect(s.successfulTaps == s.bubblesPopped)
             #expect(s.totalTaps >= s.successfulTaps)
             #expect(s.bestStreak >= s.currentStreak)

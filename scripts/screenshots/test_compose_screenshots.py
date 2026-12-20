@@ -8,7 +8,7 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import compose_screenshots as cs  # noqa: E402
 
-ORDER = ["game", "game-numbered", "result", "menu", "settings"]
+ORDER = ["game-relax", "menu", "game", "game-numbered", "settings"]
 
 
 class JobsTests(unittest.TestCase):

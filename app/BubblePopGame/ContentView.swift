@@ -179,6 +179,10 @@ struct ContentView: View {
             viewModel.debugGameModeOverride = "numbered"
             viewModel.debugScreenshotSnapshot = .numbered
             viewModel.startGame()
+        case "game-relax":
+            // のんびりで遊んでいる途中（1.1.4 のスクショ 1 枚目。#93）
+            viewModel.debugScreenshotSnapshot = .relax
+            viewModel.startRelaxGame()
         case "result":
             // 見栄えのするサンプル結果を注入（正確率 = successfulTaps/totalTaps = 96/104 ≈ 92%）
             viewModel.score = 1280
