@@ -41,7 +41,7 @@
   - PO の決定（2026-12-20、選択式）: **4 枚にする**。5 枚目の候補だった設定の画面は iPhone で「数字順モ…」「トラッ…」と切れ、のんびりの終わりの画面は下の 7 割が空だった。設定の画面の切れは #151
   - 1.1.3 の 3 枚目「30秒で気分転換」（`result`）は外した。のんびりが主役になり、1.1.3 の「BGM で癒し」（`menu`）は入口 2 つを見せる見出しに替えた
 - [ ] キーワード: 12-12 の決定「プチプチ・癒し寄りに見直す」。「プチプチ」は 1.1.2 から入っている。「癒し」は名前に入っているので欄には入れない（`docs/app-store-metadata.md` の決まり）。足すなら「のんびり」「赤ちゃん」など。ASC を読んでから案を出す
-- [ ] 説明文: のんびりの段落を足す。「時間制限あり」だけの前提の文が残っていないか読む（CLAUDE.md の「説明文の doc と live の差を体裁で片付けない」）
+- [x] 説明文: のんびりの段落を足す（2026-12-20 に ja / en とも ASC へ）。「時間制限あり」だけの前提の文が残っていないか読む（CLAUDE.md の「説明文の doc と live の差を体裁で片付けない」）
 
 ### App Store Connect 側（`asc-submission-prep`）
 - [ ] dry-run（書き込み 0 件）で 1.1.4 のバージョンの有無・紐付け・What's New・スクショ・プロモーション用テキスト・年齢制限を読む
@@ -105,3 +105,13 @@ New Relax mode: pop bubbles with no time limit. Start it from "Relax & Pop" on t
 ```
 
 キーワード（ja）: 末尾に `,赤ちゃん,のんびり` を足す（84 → 93 字）。名前とサブタイトルには入っていない語
+
+## ASC への書き込み（2026-12-20、PO の OK「入れてよい」の後）
+
+- 1.1.4 のバージョンを作った（「提出準備中」）。App Review の連絡先は引き継がれていた
+- ja: What's New・プロモーション用テキスト・説明文の【ゲームモード】・キーワード（末尾に「赤ちゃん,のんびり」、69 → 79 字）を上の案どおりに保存。再読み込みして全文一致
+- en: What's New（下の節）・プロモーション用テキスト・説明文の【Game Modes】を保存し、再読み込みして全文一致。キーワードは変えていない（`baby`・`chill` が入っている）
+  - プロモ（en）: `New Relax mode: pop bubbles with no time limit, side by side with your little one. The 30-second Challenge and Numbered mode are still here. No ads during play.`
+  - 説明文（en）の【Game Modes】: Relax / Challenge (Normal) / Challenge (Numbered) / Time Limit（Challenge）の 4 行
+- ja の保存の直後に ASC のサインインが切れ、PO がサインインし直した後に読み戻した
+- 未: スクショの差し替え（6.9"・13" × ja / en に 4 枚）、ビルドの紐付け（#140 のビルド）
