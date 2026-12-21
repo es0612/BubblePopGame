@@ -373,13 +373,20 @@ class GameViewModel {
     func handleBubbleTap(at location: CGPoint) {
         guard gameState == .playing else { return }
         
-        // 総タップ数をカウント
-        totalTaps += 1
-        
         // タッチ応答性監視開始
         let touchStartTime = CACurrentMediaTime()
         
         let hitBubbleIndex = bubbleService.checkCollisionIndex(at: location, in: bubbles)
+        
+        // 割れている途中（0.3 秒）の泡の上だけをたたいたタッチは、何もしなかった扱いにする（#140）。
+        // 総タップ数にも数えず、チェーンも切らない。下に割れていない泡があれば、上の当たり判定で割れる
+        if hitBubbleIndex == -1 && isOnPoppingBubble(location) {
+            return
+        }
+        
+        // 総タップ数をカウント
+        totalTaps += 1
+        
         if hitBubbleIndex != -1 {
             var hitBubble = bubbles[hitBubbleIndex]
             
@@ -419,6 +426,16 @@ class GameViewModel {
     }
     
     // MARK: - Private Methods
+    
+    /// 割れている途中（isPopping）の泡の上か（#140）。当たりの判定は BubbleService.checkCollisionIndex と同じ距離で見る
+    private func isOnPoppingBubble(_ point: CGPoint) -> Bool {
+        bubbles.contains { bubble in
+            guard bubble.isPopping else { return false }
+            let dx = point.x - bubble.position.x
+            let dy = point.y - bubble.position.y
+            return sqrt(dx * dx + dy * dy) <= bubble.radius
+        }
+    }
     
     private func handleCorrectNumberedBubble(_ bubble: Bubble, at index: Int) {
         // 破裂アニメーション開始
