@@ -125,6 +125,10 @@ class GameViewModel {
     /// どの遊び方でも泡が止まらないための、泡の速さの下限（点/秒）
     static let minimumBubbleSpeed: Double = 12.0
 
+    /// ノーマルの連続ボーナス: この個数目の連続から、1 個につき normalStreakBonus 点を足す（#69）
+    static let normalStreakBonusThreshold = 5
+    static let normalStreakBonus = 1
+
     // タッチ応答性監視
     private var lastTouchTime: CFTimeInterval = 0
     private var touchResponseTimes: [CFTimeInterval] = []
@@ -521,11 +525,11 @@ class GameViewModel {
             bestStreak = max(bestStreak, currentStreak)
         }
         
-        // スコア加算（ストリークボーナス付き）
-        let baseScore = calculateScore(for: bubble)
-        let streakBonus = currentStreak >= 5 ? baseScore / 2 : 0
-        let earnedScore = baseScore + streakBonus
-        score += earnedScore
+        // スコア加算（連続ボーナス付き）。
+        // 基本点が 1 点なので「半分」を Int で割ると 0 点になる。ボーナスは点数で決める（#69）。
+        // 数字モードの連続は数字の泡のためのものなので、数字のない泡には付けない（#105）
+        let hasStreakBonus = effectiveGameMode != "numbered" && currentStreak >= Self.normalStreakBonusThreshold
+        score += calculateScore(for: bubble) + (hasStreakBonus ? Self.normalStreakBonus : 0)
         
         // エフェクトとサウンド
         effectService.createPopEffect(at: bubble.position, color: bubble.color)
