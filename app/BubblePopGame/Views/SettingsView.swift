@@ -409,23 +409,42 @@ struct SettingsRow<Content: View>: View {
     }
     
     var body: some View {
-        HStack(spacing: 15) {
-            Image(systemName: icon)
-                .font(.title3)
-                .foregroundColor(iconColor)
-                .frame(width: 25)
+        // 項目名と操作部品が 1 行に収まらないとき（iPhone の幅・大きい文字）は、部品を下の段に置く。
+        // 1 行に押し込むと「数字順モ…」のように選択肢の文字が切れる（#151）
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 15) {
+                iconImage
+                titleText
+                    .fixedSize()
+                content
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+            }
             
-            Text(title)
-                .font(.body)
-                .foregroundColor(.primary)
-            
-            Spacer()
-            
-            content
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(spacing: 15) {
+                    iconImage
+                    titleText
+                }
+                content
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+            }
         }
         .padding(.horizontal, 20)
         .padding(.vertical, 15)
         .background(Color(.secondarySystemBackground))
+    }
+    
+    private var iconImage: some View {
+        Image(systemName: icon)
+            .font(.title3)
+            .foregroundColor(iconColor)
+            .frame(width: 25)
+    }
+    
+    private var titleText: some View {
+        Text(title)
+            .font(.body)
+            .foregroundColor(.primary)
     }
 }
 
