@@ -29,9 +29,10 @@ struct TutorialView: View {
     var body: some View {
         GeometryReader { geometry in
             ZStack {
-                // Background
+                // Background（背景だけを画面の端まで広げる。ZStack 全体に付けると練習の泡やボタンの位置がずれる。#156）
                 LinearGradient(colors: [.blue.opacity(0.3), .cyan.opacity(0.1)], 
                               startPoint: .top, endPoint: .bottom)
+                    .ignoresSafeArea()
                 
                 // Tutorial Bubbles (only for step 2)
                 if currentStep == 2 {

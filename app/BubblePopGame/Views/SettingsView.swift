@@ -117,6 +117,7 @@ struct SettingsView: View {
                                         get: { viewModel.gameSettings.bgmVolume },
                                         set: { viewModel.setBGMVolume($0) }
                                     ), in: 0...1, step: 0.1)
+                                    .settingsSliderWidth()
                                     Text("100")
                                         .font(.caption)
                                         .foregroundColor(.secondary)
@@ -141,6 +142,7 @@ struct SettingsView: View {
                                         get: { viewModel.gameSettings.sfxVolume },
                                         set: { viewModel.setSFXVolume($0) }
                                     ), in: 0...1, step: 0.1)
+                                    .settingsSliderWidth()
                                     Text("100")
                                         .font(.caption)
                                         .foregroundColor(.secondary)
@@ -182,6 +184,7 @@ struct SettingsView: View {
                                             in: 10...30,
                                             step: 5
                                         )
+                                        .settingsSliderWidth()
                                     }
                                 }
                                 
@@ -219,6 +222,7 @@ struct SettingsView: View {
                                         in: 5...50,
                                         step: 5
                                     )
+                                    .settingsSliderWidth()
                                 }
                             }
                             
@@ -247,6 +251,7 @@ struct SettingsView: View {
                                             in: 1.5...5.0,
                                             step: 0.5
                                         )
+                                        .settingsSliderWidth()
                                     }
                                 }
                             }
@@ -395,6 +400,14 @@ struct SettingsSection<Content: View>: View {
     }
 }
 
+extension View {
+    /// 設定のスライダーの最小の幅。これより狭くなる行では、SettingsRow がスライダーを下の段に置く。
+    /// 付けないと、項目名が長い行でスライダーが 45pt まで縮み、細かく動かせない（#151）
+    func settingsSliderWidth() -> some View {
+        frame(minWidth: 150)
+    }
+}
+
 struct SettingsRow<Content: View>: View {
     let icon: String
     let title: String
@@ -409,23 +422,42 @@ struct SettingsRow<Content: View>: View {
     }
     
     var body: some View {
-        HStack(spacing: 15) {
-            Image(systemName: icon)
-                .font(.title3)
-                .foregroundColor(iconColor)
-                .frame(width: 25)
+        // 項目名と操作部品が 1 行に収まらないとき（iPhone の幅・大きい文字）は、部品を下の段に置く。
+        // 1 行に押し込むと「数字順モ…」のように選択肢の文字が切れる（#151）
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 15) {
+                iconImage
+                titleText
+                    .fixedSize()
+                content
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+            }
             
-            Text(title)
-                .font(.body)
-                .foregroundColor(.primary)
-            
-            Spacer()
-            
-            content
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(spacing: 15) {
+                    iconImage
+                    titleText
+                }
+                content
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+            }
         }
         .padding(.horizontal, 20)
         .padding(.vertical, 15)
         .background(Color(.secondarySystemBackground))
+    }
+    
+    private var iconImage: some View {
+        Image(systemName: icon)
+            .font(.title3)
+            .foregroundColor(iconColor)
+            .frame(width: 25)
+    }
+    
+    private var titleText: some View {
+        Text(title)
+            .font(.body)
+            .foregroundColor(.primary)
     }
 }
 
