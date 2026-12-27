@@ -14,11 +14,19 @@ struct GameView: View {
     var body: some View {
         GeometryReader { geometry in
             ZStack {
-                // 遊ぶ場所（背景・泡・パーティクル）。泡を割るタッチはこの層だけで受ける（#137）
+                // Background（背景だけを画面の端まで広げる。#158）
+                // 遊ぶ場所の層に入れて広げると、時計の横やホームバーに触れたタッチまで空振りに数え、
+                // 連鎖が切れる。別の層に分け、タッチも受けない
+                LinearGradient(colors: [.blue.opacity(0.3), .cyan.opacity(0.1)], 
+                              startPoint: .top, endPoint: .bottom)
+                    .ignoresSafeArea()
+                    .allowsHitTesting(false)
+                
+                // 遊ぶ場所（泡・パーティクル）。泡を割るタッチはこの層だけで受ける（#137）
                 ZStack {
-                    // Background
-                    LinearGradient(colors: [.blue.opacity(0.3), .cyan.opacity(0.1)], 
-                                  startPoint: .top, endPoint: .bottom)
+                    // 泡のない所のタッチも受ける透明な面。広さはセーフエリアの中だけ
+                    Color.clear
+                        .contentShape(Rectangle())
                     
                     // Bubbles
                     ForEach(viewModel.bubbles) { bubble in
