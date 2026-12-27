@@ -117,6 +117,7 @@ struct SettingsView: View {
                                         get: { viewModel.gameSettings.bgmVolume },
                                         set: { viewModel.setBGMVolume($0) }
                                     ), in: 0...1, step: 0.1)
+                                    .settingsSliderWidth()
                                     Text("100")
                                         .font(.caption)
                                         .foregroundColor(.secondary)
@@ -141,6 +142,7 @@ struct SettingsView: View {
                                         get: { viewModel.gameSettings.sfxVolume },
                                         set: { viewModel.setSFXVolume($0) }
                                     ), in: 0...1, step: 0.1)
+                                    .settingsSliderWidth()
                                     Text("100")
                                         .font(.caption)
                                         .foregroundColor(.secondary)
@@ -182,6 +184,7 @@ struct SettingsView: View {
                                             in: 10...30,
                                             step: 5
                                         )
+                                        .settingsSliderWidth()
                                     }
                                 }
                                 
@@ -219,6 +222,7 @@ struct SettingsView: View {
                                         in: 5...50,
                                         step: 5
                                     )
+                                    .settingsSliderWidth()
                                 }
                             }
                             
@@ -247,6 +251,7 @@ struct SettingsView: View {
                                             in: 1.5...5.0,
                                             step: 0.5
                                         )
+                                        .settingsSliderWidth()
                                     }
                                 }
                             }
@@ -392,6 +397,14 @@ struct SettingsSection<Content: View>: View {
             .cornerRadius(12)
             .shadow(color: Color.black.opacity(0.05), radius: 5, x: 0, y: 2)
         }
+    }
+}
+
+extension View {
+    /// 設定のスライダーの最小の幅。これより狭くなる行では、SettingsRow がスライダーを下の段に置く。
+    /// 付けないと、項目名が長い行でスライダーが 45pt まで縮み、細かく動かせない（#151）
+    func settingsSliderWidth() -> some View {
+        frame(minWidth: 150)
     }
 }
 

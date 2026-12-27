@@ -47,6 +47,22 @@ struct SettingsRowLayoutTests {
         #expect(phone > pad + 20, "iPhone \(phone)pt / iPad \(pad)pt")
     }
 
+    /// iPhone SE（幅 375pt）で設定の行に渡る幅
+    private let smallPhoneRowWidth: CGFloat = 335
+
+    @Test("項目名が長い行のスライダーは、縮めずに下の段に置く", arguments: [
+        "Level Progression Interval", "Speed Bonus Multiplier", "スピードボーナス倍率"
+    ])
+    func sliderMovesBelowLongTitleOnSmallPhone(title: String) {
+        let row = SettingsRow(icon: "timer.square", title: title, iconColor: .orange) {
+            Slider(value: .constant(20), in: 10...30)
+                .settingsSliderWidth()
+        }
+        let phone = height(of: row, width: smallPhoneRowWidth)
+        let pad = height(of: row, width: padRowWidth)
+        #expect(phone > pad + 20, "iPhone SE \(phone)pt / iPad \(pad)pt")
+    }
+
     @Test("1 行に収まるスイッチの行は、iPhone の幅でも 1 行のまま")
     func toggleRowStaysOnOneLineOnPhone() {
         let row = SettingsRow(icon: "music.note", title: "BGM", iconColor: .green) {
