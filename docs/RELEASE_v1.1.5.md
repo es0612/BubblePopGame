@@ -48,7 +48,7 @@
 
 ### 提出後（審査を通ったら）
 - [x] iTunes Lookup で 1.1.5 の配信を確かめる（2026-12-28: jp / us とも 1.1.5、What's New は新しい文、スクショは iPhone 4 枚・iPad 4 枚）
-- [ ] `8c7de24` に `v1.1.5` の注釈付きタグを push する
+- [x] `8c7de24` に `v1.1.5` の注釈付きタグを push する（2026-12-28。`git ls-remote` で GitHub 側も同じ commit を指すのを確認。クラウドからのタグの push は 403 で、Mac から行った）
 - [x] 同じ日に `MARKETING_VERSION` を 1.1.6 に上げる PR（`release-version-bump-check`）（2026-12-28、この記録と同じ PR）
 
 ## What's New
