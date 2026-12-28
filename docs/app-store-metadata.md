@@ -54,9 +54,10 @@
 主な機能
 
 【ゲームモード】
-• 通常モード: 自由にシャボン玉を消してスコアを競う
-• 数字順モード: 1から順番に数字のシャボン玉を消すチャレンジ
-• 制限時間: 30秒～180秒（初期値30秒）まで自由に設定可能
+• のんびり: 時間で終わらず、割った数だけが出る遊び方。点も記録も残らないので、小さな子も気楽に遊べます
+• チャレンジ（通常）: 制限時間の中でシャボン玉を消してスコアを競う
+• チャレンジ（数字順）: 1から順番に数字のシャボン玉を消す
+• 制限時間: 30秒～180秒（初期値30秒）まで自由に設定可能（チャレンジ）
 • シャボン玉数: 10個から調整可能（最大数は端末に合わせて自動調整）
 
 【カスタマイズ設定】
@@ -116,9 +117,10 @@ A soothing casual game where you tap to pop rainbow-colored soap bubbles dancing
 Key Features
 
 【Game Modes】
-• Normal Mode: Freely pop bubbles and compete for high scores
-• Numbered Mode: Challenge yourself by popping numbered bubbles in order
-• Time Limit: Customizable from 30 to 180 seconds (default 30)
+• Relax: No time limit. Only the number of bubbles you popped is shown, with no score or records, so little ones can play at their own pace
+• Challenge (Normal): Pop bubbles against the clock and compete for high scores
+• Challenge (Numbered): Pop numbered bubbles in order
+• Time Limit: Customizable from 30 to 180 seconds (default 30) in Challenge
 • Bubble Count: Adjustable from 10 (the maximum adapts to your device)
 
 【Customization Settings】
@@ -178,9 +180,9 @@ Experience the simple yet profound, heartwarming world of soap bubbles!
 
 ### 日本語キーワード (100文字制限)
 ```
-子供,子ども,幼児,知育,数字,順番,バブル,プチプチ,リラックス,ストレス解消,ストレス発散,集中力,家族,反射神経,カジュアル,BGM
+子供,子ども,幼児,知育,数字,順番,バブル,プチプチ,リラックス,ストレス解消,ストレス発散,集中力,家族,反射神経,カジュアル,BGM,赤ちゃん,のんびり
 ```
-> ※ 69 文字。名前・サブタイトルにある `シャボン玉` `ゲーム` `親子` `癒し` `タッチ` `広告なし` `泡` `タップ` `暇つぶし`（`ひまつぶし` も同じ語として扱われうるので）は除外。`子供` `子ども` `幼児` は 2.3.8 の “For Kids” に当たるかグレーだが、言い回しではなく単語なので残す（PO の判断。却下されたら外して再提出）。1.1.1 までの `無料` `シンプル` `アクセシビリティ` `VoiceOver` などは外した
+> ※ 79 文字（1.1.4 で `赤ちゃん` `のんびり` を追加）。名前・サブタイトルにある `シャボン玉` `ゲーム` `親子` `癒し` `タッチ` `広告なし` `泡` `タップ` `暇つぶし`（`ひまつぶし` も同じ語として扱われうるので）は除外。`子供` `子ども` `幼児` は 2.3.8 の “For Kids” に当たるかグレーだが、言い回しではなく単語なので残す（PO の判断。却下されたら外して再提出）。1.1.1 までの `無料` `シンプル` `アクセシビリティ` `VoiceOver` などは外した
 
 ### 英語キーワード (100文字制限)
 ```
