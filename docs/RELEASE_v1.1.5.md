@@ -2,7 +2,7 @@
 
 - 対象: BubblePopGame v1.1.5 の App Store 提出
 - 作成: 2026-12-28
-- 状態: 審査待ち（2026-12-28 09:44 JST 提出、build 78）
+- 状態: 配信中（2026-12-28 09:44 JST 提出 → 同日 15:55 JST 配信、build 78）
 
 ## バージョン
 
@@ -47,9 +47,9 @@
 - [x] 審査への提出（PO の OK の後）
 
 ### 提出後（審査を通ったら）
-- [ ] iTunes Lookup で 1.1.5 の配信を確かめる
-- [ ] `8c7de24` に `v1.1.5` の注釈付きタグを push する
-- [ ] 同じ日に `MARKETING_VERSION` を 1.1.6 に上げる PR（`release-version-bump-check`）
+- [x] iTunes Lookup で 1.1.5 の配信を確かめる（2026-12-28: jp / us とも 1.1.5、What's New は新しい文、スクショは iPhone 4 枚・iPad 4 枚）
+- [x] `8c7de24` に `v1.1.5` の注釈付きタグを push する（2026-12-28。`git ls-remote` で GitHub 側も同じ commit を指すのを確認。クラウドからのタグの push は 403 で、Mac から行った）
+- [x] 同じ日に `MARKETING_VERSION` を 1.1.6 に上げる PR（`release-version-bump-check`）（2026-12-28、この記録と同じ PR）
 
 ## What's New
 
