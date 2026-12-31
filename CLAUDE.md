@@ -69,6 +69,14 @@ xcrun xcresulttool get test-results summary --path "$XR" \
 
 ⚠️ **テストで `AVAudioEngine` を起動する経路を作らない**（#92）。CI ではエンジンの起動がオーディオサーバーの RPC タイムアウトで abort し、同じプロセスで動いていた無関係なテストが 46 件まとめて落ちた（手元では再現しなかった）。#97 で `AudioServiceImpl.init()` はエンジンを起動しなくなり（`isEngineRunning` を見るテストで守っている）、ViewModel を作るテストは `SpyAudioService` を渡す。`AudioServiceImpl()` をテストで生成すること自体は問題ない。音などのハードウェアを使うサービスを足すときは、生成しただけでは動き出さない形にし、テスト側で起動している箇所を grep で全数確かめる。
 
+### 効果音（#87）
+
+- 効果音は `app/BubblePopGame/Sfx/*.wav`。素材ではなく `scripts/sounds/make_sfx.py` の計算で作っている（ライセンスの確認が要らない）。音を変えるときは wav を直接いじらず、スクリプトを直して `python3 scripts/sounds/make_sfx.py app/BubblePopGame/Sfx` で作り直す
+- 音を足すときは `SoundEffect`（`Services/SoundEffectPlayer.swift`）に種類を足し、`playSFX(name:)` にはその rawValue を渡す。名前が合わないと何も鳴らない（`SoundEffectTests` が、使っている名前と音源の有無を守る。名前を足したらテストの一覧にも足す）
+- ⚠️ システムサウンド（`AudioServicesPlaySystemSound`）に戻さない。音量を指定できず、通知音・キーボード音と紛らわしい
+- ⚠️ BGM を使わないときのオーディオセッションは `.ambient`。`AVAudioPlayer` は既定の `.soloAmbient` のままだと、効果音 1 つで利用者が聴いている音楽を止める
+- 耳で決める音は、Claude には聞けない。候補を鳴らせるページを作って PO に選んでもらう
+
 ## アーキテクチャ
 
 ### ディレクトリ構造
