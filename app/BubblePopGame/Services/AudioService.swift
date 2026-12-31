@@ -50,6 +50,12 @@ class AudioServiceImpl: AudioService {
     private var _currentBGMTrack: String?
     private var _isPaused: Bool = false
     private var fadingTimer: Timer?
+
+    // 効果音（#87）
+    private let soundEffectPlayer = SoundEffectPlayer()
+    /// BGM を鳴らす設定で使っているか。オーディオセッションの種類を決めるのに使う
+    private(set) var usesBGM: Bool = false
+    private var appliedSessionCategory: AVAudioSession.Category?
     
     var isPlaying: Bool {
         return bgmAudioPlayer?.isPlaying ?? false
@@ -66,6 +72,17 @@ class AudioServiceImpl: AudioService {
     /// 効果音を鳴らしてよいか。効果音 OFF・ミュート・音量 0 をここ 1 箇所で判定する（#66）
     var canPlaySFX: Bool {
         return _isSFXEnabled && !isMuted && sfxVolume > 0
+    }
+
+    /// 効果音を実際に鳴らす音量。設定の「効果音音量」がそのまま効く（#65, #87）
+    var effectiveSFXVolume: Float {
+        return canPlaySFX ? masterVolume * sfxVolume : 0
+    }
+
+    /// BGM を使わない人が聴いている音楽を、効果音で止めないようにする（#87）。
+    /// BGM を使うときは今までどおり .soloAmbient（ほかのアプリの音楽を止める）。どちらも消音スイッチに従う
+    static func sessionCategory(usesBGM: Bool) -> AVAudioSession.Category {
+        return usesBGM ? .soloAmbient : .ambient
     }
 
     /// フェードアウト中か
@@ -112,7 +129,7 @@ class AudioServiceImpl: AudioService {
         // 初期音量設定
         updateVolumes()
 
-        // AVAudioEngine は起動しない。音を流すノードが無く（BGM は AVAudioPlayer、効果音はシステムサウンド）、
+        // AVAudioEngine は起動しない。音を流すノードが無く（BGM も効果音も AVAudioPlayer）、
         // 起動するとユニットテストでもオーディオサーバーに接続して、RPC タイムアウトで abort することがある（#92）
     }
     
@@ -187,6 +204,9 @@ class AudioServiceImpl: AudioService {
             return
         }
         
+        usesBGM = true
+        applySessionCategory()
+
         do {
             // AVAudioPlayerを作成して再生
             bgmAudioPlayer = try AVAudioPlayer(contentsOf: audioURL)
@@ -211,6 +231,7 @@ class AudioServiceImpl: AudioService {
         _isBGMEnabled = enabled
         
         if !enabled {
+            usesBGM = false
             stopBGM()
         } else if let track = _currentBGMTrack {
             // BGMが有効化された場合、前回のトラックを再生
@@ -223,21 +244,13 @@ class AudioServiceImpl: AudioService {
     }
 
     func playSFX(name: String) {
-        // 効果音の種類に応じてシステム音で代用（音量調整対応）
-        switch name {
-        case "bubble_pop":
-            generatePopSound()
-        case "button_tap":
-            generateButtonSound()
-        case "game_over":
-            generateGameOverSound()
-        case "error_sound":
-            generateErrorSound()
-        case "level_up":
-            generateLevelUpSound()
-        default:
-            debugLog("Playing SFX: \(name)")
+        guard let effect = SoundEffect(rawValue: name) else {
+            debugLog("Unknown SFX: \(name)")
+            return
         }
+        guard canPlaySFX else { return }
+        applySessionCategory()
+        soundEffectPlayer.play(effect, volume: effectiveSFXVolume)
     }
     
     func setVolume(_ volume: Float) {
@@ -337,43 +350,15 @@ class AudioServiceImpl: AudioService {
         debugLog("🎵 BGM playing (synthesized)")
     }
     
-    private func generatePopSound() {
-        // シャボン玉破裂音をシミュレート（音量調整対応）
-        if canPlaySFX {
-            AudioServicesPlaySystemSound(1306) // Pop sound
+    /// セッションの種類が変わるときだけ設定する（効果音のたびに呼ばれるため）
+    private func applySessionCategory() {
+        let category = Self.sessionCategory(usesBGM: usesBGM)
+        guard category != appliedSessionCategory else { return }
+        do {
+            try AVAudioSession.sharedInstance().setCategory(category)
+            appliedSessionCategory = category
+        } catch {
+            debugLog("❌ Failed to set audio session category: \(error)")
         }
-        debugLog("🎵 Pop sound (volume: \(sfxVolume))")  
-    }
-    
-    private func generateButtonSound() {
-        // ボタンタップ音をシミュレート（音量調整対応）
-        if canPlaySFX {
-            AudioServicesPlaySystemSound(1104) // Click sound
-        }
-        debugLog("🎵 Button sound (volume: \(sfxVolume))")
-    }
-    
-    private func generateGameOverSound() {
-        // ゲームオーバー音をシミュレート（音量調整対応）
-        if canPlaySFX {
-            AudioServicesPlaySystemSound(1322) // Anticipate sound
-        }
-        debugLog("🎵 Game over sound (volume: \(sfxVolume))")
-    }
-    
-    private func generateErrorSound() {
-        // エラー音をシミュレート（音量調整対応）
-        if canPlaySFX {
-            AudioServicesPlaySystemSound(1521) // Error sound
-        }
-        debugLog("🎵 Error sound (volume: \(sfxVolume))")
-    }
-    
-    private func generateLevelUpSound() {
-        // レベルアップ音をシミュレート（音量調整対応）
-        if canPlaySFX {
-            AudioServicesPlaySystemSound(1315) // Success sound
-        }
-        debugLog("🎵 Level up sound (volume: \(sfxVolume))")
     }
 }

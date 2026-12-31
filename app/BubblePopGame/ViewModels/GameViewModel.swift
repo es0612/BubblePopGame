@@ -364,7 +364,8 @@ class GameViewModel {
             audioService.playSFX(name: "game_over")
         }
         if gameSettings.vibrationEnabled {
-            effectService.triggerErrorFeedback()
+            // 時間が来ただけで失敗ではないので、「エラー」ではなく「成功」の震えにする（#87）
+            effectService.triggerSuccessFeedback()
         }
         
         // スコア保存

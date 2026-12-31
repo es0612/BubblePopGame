@@ -20,10 +20,11 @@ final class SpyEffectService: EffectService {
     var didCallSetParticleEffectViewModel = false
     var receivedParticleViewModel: ParticleEffectViewModel?
     private(set) var errorFeedbackCount = 0
+    private(set) var successFeedbackCount = 0
 
     func createPopEffect(at position: CGPoint, color: Color) {}
     func triggerHapticFeedback(intensity: UIImpactFeedbackGenerator.FeedbackStyle) {}
-    func triggerSuccessFeedback() {}
+    func triggerSuccessFeedback() { successFeedbackCount += 1 }
     func triggerWarningFeedback() {}
     func triggerErrorFeedback() { errorFeedbackCount += 1 }
     func setParticleEffectViewModel(_ viewModel: ParticleEffectViewModel?) {

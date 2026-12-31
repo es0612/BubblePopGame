@@ -123,6 +123,7 @@ struct RelaxModeTests {
         #expect(stats == nil || stats?.totalGamesPlayed == 0)
         #expect(!f.audio.playedSFX.contains("game_over"))
         #expect(f.effect.errorFeedbackCount == 0)
+        #expect(f.effect.successFeedbackCount == 0)
         #expect(f.audio.fadeOutCount == 1)
         #expect(f.vm.bubblesPopped == 1)
     }
@@ -164,7 +165,9 @@ struct RelaxModeTests {
         #expect(f.vm.gameState == .gameOver)
         #expect(try f.scores.fetchHighScores(limit: 10).count == 1)
         #expect(f.audio.playedSFX.contains("game_over"))
-        #expect(f.effect.errorFeedbackCount == 1)
+        // 終わりは「エラー」ではなく「成功」の震え（#87）
+        #expect(f.effect.successFeedbackCount == 1)
+        #expect(f.effect.errorFeedbackCount == 0)
         f.vm.endGame()
     }
 
