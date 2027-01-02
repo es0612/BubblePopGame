@@ -1,340 +1,55 @@
-# 🫧 シャボン玉消しゲーム / Bubble Pop Game
+<h1><a href="https://apps.apple.com/jp/app/id6748926018"><!-- 絵:hero --><picture><source media="(min-width: 481px)" srcset="docs/readme/hide.svg" width="0" height="0"><source media="(prefers-color-scheme: dark)" srcset="docs/readme/hero-narrow-dark.svg"><img src="docs/readme/hero-narrow-light.svg" width="100%" align="absbottom" alt=""></picture><picture><source media="(max-width: 480px), (min-width: 668px) and (max-width: 767px), (min-width: 932px)" srcset="docs/readme/hide.svg" width="0" height="0"><source media="(prefers-color-scheme: dark)" srcset="docs/readme/hero-compact-dark.svg"><img src="docs/readme/hero-compact-light.svg" width="100%" align="absbottom" alt=""></picture><picture><source media="(max-width: 667px), (min-width: 768px) and (max-width: 931px), (min-width: 1266px)" srcset="docs/readme/hide.svg" width="0" height="0"><source media="(prefers-color-scheme: dark)" srcset="docs/readme/hero-mid-dark.svg"><img src="docs/readme/hero-mid-light.svg" width="100%" align="absbottom" alt=""></picture><picture><source media="(max-width: 1265px)" srcset="docs/readme/hide.svg" width="0" height="0"><source media="(prefers-color-scheme: dark)" srcset="docs/readme/hero-dark.svg"><img src="docs/readme/hero-light.svg" align="absbottom" alt="シャボン玉消しゲーム / Bubble Pop。虹色のシャボン玉がただよい、順に割れる"></picture><!-- /絵 --></a></h1>
 
-[![iOS](https://img.shields.io/badge/iOS-17.0+-007AFF.svg?style=flat&logo=iOS&logoColor=white)](https://developer.apple.com/ios/)
-[![Swift](https://img.shields.io/badge/Swift-6.0-FA7343.svg?style=flat&logo=swift&logoColor=white)](https://swift.org/)
-[![SwiftUI](https://img.shields.io/badge/SwiftUI-5.0-027DFF.svg?style=flat&logo=swift&logoColor=white)](https://developer.apple.com/swiftui/)
-[![SwiftData](https://img.shields.io/badge/SwiftData-5.0-027DFF.svg?style=flat&logo=swift&logoColor=white)](https://developer.apple.com/swiftdata/)
-[![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![VoiceOver](https://img.shields.io/badge/VoiceOver-✓-green.svg)](docs/accessibility-guide.md)
+**シャボン玉消しゲーム / Bubble Pop**: 虹色のシャボン玉を指先で割る、iPhone・iPad のゲームです。時間なしの「のんびり」から、スコアを競うチャレンジまで、3 つの遊び方があります。
 
-美しいシャボン玉を指先で消す心癒されるカジュアルゲーム。完全なアクセシビリティ対応で、誰もが楽しめるインクルーシブデザインを実現。
+A soothing casual game for iPhone and iPad where you pop rainbow-colored soap bubbles with your fingertips.
 
-A soothing casual game where you pop beautiful soap bubbles with your fingertips. Fully accessible design that everyone can enjoy.
+<p><a href="https://apps.apple.com/jp/app/id6748926018"><!-- 絵:store --><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/store-dark.svg"><img src="docs/readme/store-light.svg" align="absbottom" alt="App Store でシャボン玉消しゲームを見る / View Bubble Pop on the App Store"></picture><!-- /絵 --></a></p>
 
-## 📱 主な特徴 / Key Features
+App Store: [シャボン玉消しゲーム](https://apps.apple.com/jp/app/id6748926018)（無料。iPhone と iPad、iOS 17 以上。広告は設定とハイスコアの画面だけで、遊んでいる間は出ません）
 
-### 🎮 ゲームプレイ / Gameplay
-- **通常モード**: 制限時間内でシャボン玉を自由に消してスコアを競う
-- **数字順モード**: 1から順番に数字のシャボン玉を消すチャレンジ
-- **カスタマイズ設定**: 制限時間・シャボン玉数を自由に調整
+Free, iOS 17 or later. Ads appear only on the Settings and High Scores screens, never during play.
 
-### 🌟 アクセシビリティ / Accessibility
-- **VoiceOver完全対応**: 音声ガイドでゲームを楽しめる
-- **Dynamic Type対応**: 文字サイズを自由に調整
-- **色覚配慮**: 色覚多様性に対応したカラーシステム
+[3 つの遊び方](#modes) ／ [だれでも遊べるように](#care) ／ [開発メモ](#dev)
 
-### 🎵 音響・エフェクト / Audio & Effects
-- **3曲のオリジナルBGM**: 癒し系楽曲を搭載
-- **リアルなシャボン玉破裂音**: 没入感のある効果音
-- **美しいパーティクル効果**: 破裂時の視覚エフェクト
-- **触覚フィードバック**: タッチに応じた振動
+<h2><a id="modes"></a><!-- 絵:h-modes --><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/h-modes-dark.svg"><img src="docs/readme/h-modes-light.svg" align="absbottom" alt="3 つの遊び方"></picture><!-- /絵 --></h2>
 
-### 🔒 プライバシー重視 / Privacy First
-- **個人情報収集なし**: ユーザーデータを一切収集しない
-- **ローカル保存のみ**: 全データはデバイス内で完結
-- **外部通信なし**: インターネット接続不要
+<p><!-- 絵:modes --><picture><source media="(min-width: 481px)" srcset="docs/readme/hide.svg" width="0" height="0"><source media="(prefers-color-scheme: dark)" srcset="docs/readme/modes-narrow-dark.svg"><img src="docs/readme/modes-narrow-light.svg" width="100%" align="absbottom" alt=""></picture><picture><source media="(max-width: 480px), (min-width: 668px) and (max-width: 767px), (min-width: 932px)" srcset="docs/readme/hide.svg" width="0" height="0"><source media="(prefers-color-scheme: dark)" srcset="docs/readme/modes-compact-dark.svg"><img src="docs/readme/modes-compact-light.svg" width="100%" align="absbottom" alt=""></picture><picture><source media="(max-width: 667px), (min-width: 768px) and (max-width: 931px), (min-width: 1266px)" srcset="docs/readme/hide.svg" width="0" height="0"><source media="(prefers-color-scheme: dark)" srcset="docs/readme/modes-mid-dark.svg"><img src="docs/readme/modes-mid-light.svg" width="100%" align="absbottom" alt=""></picture><picture><source media="(max-width: 1265px)" srcset="docs/readme/hide.svg" width="0" height="0"><source media="(prefers-color-scheme: dark)" srcset="docs/readme/modes-dark.svg"><img src="docs/readme/modes-light.svg" align="absbottom" alt="1. のんびり: 時間なし。割った数だけが増えていく。2. チャレンジ: 30〜180 秒で、割ってスコアを競う。3. 数字順: 1 から順番に割る。正しい順なら 2 倍"></picture><!-- /絵 --></p>
 
-## 🚀 クイックスタート / Quick Start
+- **のんびり / Relax**: 時間で終わらず、点も記録も残りません。小さな子も自分のペースで遊べます / No time limit, no score, no records
+- **チャレンジ / Challenge**: 30〜180 秒の中で、割ってスコアを競います / Pop against the clock
+- **数字順 / Numbered**: 1 から順番に割ります。正しい順なら点が 2 倍、まちがえると時間が減ります / Pop the numbers in order
 
-### 必要条件 / Requirements
-- iOS 17.0以降 / iOS 17.0 or later
-- Xcode 15.0以降 / Xcode 15.0 or later
-- Swift 6.0
+<h2><a id="care"></a><!-- 絵:h-care --><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/h-care-dark.svg"><img src="docs/readme/h-care-light.svg" align="absbottom" alt="だれでも遊べるように"></picture><!-- /絵 --></h2>
 
-### ビルド手順 / Build Instructions
+- **VoiceOver**: 音声の案内で遊べます。くわしくは[アクセシビリティガイド](docs/accessibility-guide.md) / Play with audio guidance
+- **文字の大きさと色 / Text size and color**: 文字サイズの設定に合わせて変わり、色の見え方の違いにも配慮しています / Supports Dynamic Type, with color vision in mind
+- **音と手ざわり / Sound and haptics**: BGM は 3 曲。割れる音と振動は、設定で止められます / 3 BGM tracks, sound effects and vibration can be turned off
+- **プライバシー / Privacy**: スコアや設定は端末の中だけに保存します。広告を出すために、広告の仕組み（Google AdMob）が端末の情報を Google に送ります。くわしくは[プライバシーポリシー](docs/privacy-policy.md) / Scores and settings stay on your device. Google AdMob receives device information to show ads
+
+<h2><a id="dev"></a>開発メモ / Development</h2>
+
+SwiftUI、SwiftData、AVAudioEngine、Swift Testing で作っています（MVVM）。
 
 ```bash
-# リポジトリをクローン / Clone repository
-git clone https://github.com/your-username/BubblePopGame.git
+git clone https://github.com/es0612/BubblePopGame.git
 cd BubblePopGame
-
-# Xcodeでプロジェクトを開く / Open project in Xcode
 open app/BubblePopGame.xcodeproj
-
-# コマンドラインビルド / Command line build
-xcodebuild -project app/BubblePopGame.xcodeproj -scheme BubblePopGame build
-
-# テスト実行 / Run tests
-xcodebuild test -project app/BubblePopGame.xcodeproj -scheme BubblePopGame -destination 'platform=iOS Simulator,name=iPhone 16,OS=latest'
 ```
 
-## 🏗️ アーキテクチャ / Architecture
+- 開発の説明（構成、テスト、リリース、ゲームの決まり、書き方の約束）/ Development notes: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)
+- ストアの文 / Store metadata: [docs/app-store-metadata.md](docs/app-store-metadata.md)
+- サポート / Support: [docs/support-documentation.md](docs/support-documentation.md)、[Issues](https://github.com/es0612/BubblePopGame/issues)
+- 利用規約 / Terms: [docs/terms-of-service.md](docs/terms-of-service.md)
 
-### MVVMアーキテクチャ構成 / MVVM Architecture
+### この README の絵
 
-```
-┌─────────────────┐    ┌─────────────────┐    ┌─────────────────┐
-│   SwiftUI       │    │   @Observable   │    │   SwiftData     │
-│   Views         │◄──►│   ViewModels    │◄──►│   Models        │
-│                 │    │                 │    │                 │
-└─────────────────┘    └─────────────────┘    └─────────────────┘
-         │                        │                        │
-         ▼                        ▼                        ▼
-┌─────────────────┐    ┌─────────────────┐    ┌─────────────────┐
-│   Gesture       │    │   Business      │    │   Repository    │
-│   Recognition   │    │   Logic         │    │   Layer         │
-└─────────────────┘    └─────────────────┘    └─────────────────┘
-```
-
-### ディレクトリ構造 / Directory Structure
-
-```
-app/BubblePopGame/
-├── 📱 アプリエントリーポイント / App Entry Points
-│   ├── BubblePopGameApp.swift      # メインアプリ / Main app
-│   └── ContentView.swift           # ルートビュー / Root view
-│
-├── 🎨 ビューレイヤー / View Layer
-│   ├── Views/
-│   │   ├── Menu/                   # メニュー画面 / Menu screens
-│   │   ├── Game/                   # ゲーム画面 / Game screens
-│   │   ├── GameOver/               # ゲームオーバー / Game over
-│   │   ├── HighScore/              # ハイスコア / High scores
-│   │   ├── Effects/                # エフェクト / Visual effects
-│   │   ├── SettingsView.swift      # 設定画面 / Settings
-│   │   ├── TutorialView.swift      # チュートリアル / Tutorial
-│   │   └── LaunchScreenView.swift  # 起動画面 / Launch screen
-│   └── ViewModels/                 # ビューモデル / ViewModels
-│       ├── GameViewModel.swift     # ゲーム状態管理 / Game state
-│       ├── MenuViewModel.swift     # メニュー管理 / Menu state
-│       └── SettingsViewModel.swift # 設定管理 / Settings state
-│
-├── 🧠 ビジネスロジック / Business Logic
-│   └── Services/
-│       ├── BubbleService.swift     # シャボン玉ロジック / Bubble logic
-│       ├── AudioService.swift      # 音響システム / Audio system
-│       ├── EffectService.swift     # エフェクト処理 / Effect handling
-│       ├── PerformanceService.swift # パフォーマンス監視 / Performance
-│       └── DeviceService.swift     # デバイス情報 / Device info
-│
-├── 📊 データレイヤー / Data Layer
-│   ├── Models/                     # SwiftDataモデル / SwiftData models
-│   │   ├── GameScore.swift         # スコアデータ / Score data
-│   │   ├── GameSettings.swift      # 設定データ / Settings data
-│   │   ├── GameStatistics.swift    # 統計データ / Statistics data
-│   │   └── Bubble.swift           # シャボン玉モデル / Bubble model
-│   └── Repositories/               # データアクセス / Data access
-│       ├── ScoreRepository.swift   # スコア管理 / Score management
-│       ├── SettingsRepository.swift # 設定管理 / Settings management
-│       └── StatisticsRepository.swift # 統計管理 / Statistics
-│
-├── 🌍 国際化対応 / Internationalization
-│   ├── ja.lproj/                   # 日本語リソース / Japanese resources
-│   ├── en.lproj/                   # 英語リソース / English resources
-│   └── Base.lproj/                 # 基本リソース / Base resources
-│
-├── 🎵 アセット / Assets
-│   ├── Assets.xcassets/            # 画像アセット / Image assets
-│   └── Bgm/                       # BGMファイル / BGM files
-│
-└── 🧪 テスト / Tests
-    ├── BubblePopGameTests/         # ユニットテスト / Unit tests
-    └── BubblePopGameUITests/       # UIテスト / UI tests
-```
-
-## 🧪 テスト / Testing
-
-### テストスイート構成 / Test Suite
-
-- **BasicPropertyTests**: SwiftDataモデルの基本テスト
-- **SimpleGameViewModelTests**: GameViewModelの動作テスト
-- **BubbleServiceTests**: シャボン玉ロジック・衝突判定テスト
-- **SimpleSwiftDataTests**: データ永続化テスト
-- **SimplePerformanceTests**: 60FPS維持確認テスト
-
-### テスト実行 / Running Tests
+絵は `docs/readme/gen/gen.mjs` が作ります。SVG は手で直さず、文や数字は `gen.mjs` の `DATA` を直して流します（`docs/readme/` の SVG と、この README の絵のタグが入れ替わります）。
 
 ```bash
-# 全テスト実行 / Run all tests
-xcodebuild test -project app/BubblePopGame.xcodeproj -scheme BubblePopGame -destination 'platform=iOS Simulator,name=iPhone 16,OS=latest'
-
-# 特定のテスト実行 / Run specific test
-xcodebuild test -project app/BubblePopGame.xcodeproj -scheme BubblePopGame -destination 'platform=iOS Simulator,name=iPhone 16,OS=latest' -only-testing:BubblePopGameTests/BubbleServiceTests
+npm i --no-save opentype.js @expo-google-fonts/zen-maru-gothic && node docs/readme/gen/gen.mjs
 ```
 
-## 🚀 App Store リリース / App Store Release
+### ライセンス / License
 
-### リリース準備文書 / Release Documentation
-
-プロジェクトには App Store リリースに必要な全文書が含まれています：
-
-| 文書 / Document | 説明 / Description |
-|---|---|
-| [📱 App Store メタデータ](docs/app-store-metadata.md) | Store Connect対応の完全メタデータ |
-| [📄 プライバシーポリシー](docs/privacy-policy.md) | 日英対応プライバシーポリシー |
-| [📄 利用規約](docs/terms-of-service.md) | 日英対応利用規約 |
-| [🌟 アクセシビリティガイド](docs/accessibility-guide.md) | VoiceOver等詳細ガイド |
-| [📚 ユーザーサポート](docs/support-documentation.md) | 包括的サポートドキュメント |
-| [📢 マーケティング資料](docs/marketing-materials.md) | 総合マーケティング戦略 |
-| [🎯 ASO戦略](docs/app-store-optimization.md) | App Store最適化戦略 |
-| [📝 リリースノート](docs/release-notes-templates.md) | リリースノートテンプレート |
-
-### リリースプロセス / Release Process
-
-1. **コード品質確認** / Code Quality Check
-   ```bash
-   xcodebuild build -project app/BubblePopGame.xcodeproj -scheme BubblePopGame
-   xcodebuild test -project app/BubblePopGame.xcodeproj -scheme BubblePopGame
-   ```
-
-2. **アーカイブ作成** / Create Archive
-   ```bash
-   xcodebuild archive -project app/BubblePopGame.xcodeproj -scheme BubblePopGame -archivePath BubblePopGame.xcarchive
-   ```
-
-3. **App Store Connect アップロード** / Upload to App Store Connect
-   ```bash
-   xcodebuild -exportArchive -archivePath BubblePopGame.xcarchive -exportOptionsPlist ExportOptions.plist -exportPath ./
-   ```
-
-## 🌟 主要技術スタック / Technology Stack
-
-| 技術 / Technology | 用途 / Purpose | バージョン / Version |
-|---|---|---|
-| **SwiftUI** | UI フレームワーク / UI Framework | 6.0 |
-| **SwiftData** | データ永続化 / Data Persistence | 2.0 |
-| **AVAudioEngine** | 音響システム / Audio System | - |
-| **Core Animation** | アニメーション / Animations | - |
-| **SwiftTesting** | テストフレームワーク / Testing | 6.0 |
-| **UIKit** | 触覚フィードバック / Haptic Feedback | - |
-
-## 🎮 ゲーム仕様 / Game Specifications
-
-### ゲームモード / Game Modes
-
-#### 通常モード / Normal Mode
-- 制限時間: 15〜180秒（設定可能）
-- シャボン玉数: 10〜50個（設定可能）
-- スコアルール: 1個破裂 = 1ポイント
-
-#### 数字順モード / Numbered Mode
-- 数字付きシャボン玉（1-10）を順番に破裂
-- 正解時: 2倍ポイント
-- 誤答時: 時間ペナルティ（-3秒）
-- プログレッシブ難易度対応
-
-### パフォーマンス要件 / Performance Requirements
-
-- **フレームレート**: 60 FPS維持
-- **タッチ応答**: 100ms以内
-- **メモリ効率**: オブジェクトプール使用
-- **デバイス対応**: 性能に応じた動的調整
-
-### アクセシビリティ対応 / Accessibility Features
-
-- **VoiceOver**: 完全音声ガイド対応
-- **Dynamic Type**: 文字サイズ調整
-- **色覚配慮**: 色覚多様性対応
-- **操作支援**: AssistiveTouch対応
-
-## 🔧 開発ガイドライン / Development Guidelines
-
-### コーディング規約 / Coding Standards
-
-- **SwiftUI**: 宣言的UI設計
-- **@Observable**: ViewModelには必須
-- **SwiftData**: @Modelマクロ使用
-- **アクセシビリティ**: 全UI要素に対応
-- **国際化**: NSLocalizedString使用
-
-### パフォーマンス最適化 / Performance Optimization
-
-```swift
-// オブジェクトプール使用例 / Object Pool Example
-class BubbleService: ObservableObject {
-    private var bubblePool: [Bubble] = []
-    
-    func getBubble() -> Bubble {
-        return bubblePool.popLast() ?? Bubble()
-    }
-    
-    func recycleBubble(_ bubble: Bubble) {
-        bubble.reset()
-        bubblePool.append(bubble)
-    }
-}
-```
-
-### アクセシビリティ実装 / Accessibility Implementation
-
-```swift
-// VoiceOver対応例 / VoiceOver Example
-Button(action: popBubble) {
-    Text("🫧")
-}
-.accessibilityLabel(NSLocalizedString("bubble_button", comment: "Bubble to pop"))
-.accessibilityHint(NSLocalizedString("bubble_hint", comment: "Tap to pop bubble"))
-.accessibilityValue("\(bubbleNumber)")
-```
-
-## 📊 プロジェクト統計 / Project Statistics
-
-- **総ファイル数**: 50+ ファイル
-- **総コード行数**: 3,000+ 行
-- **テストカバレッジ**: 主要ロジック網羅
-- **国際化対応**: 日本語・英語完全対応
-- **文書化**: 9つの包括的文書
-
-## 🤝 コントリビューション / Contributing
-
-### 開発環境セットアップ / Development Setup
-
-1. **前提条件確認** / Prerequisites
-   - macOS 14.0以降 / macOS 14.0 or later
-   - Xcode 15.0以降 / Xcode 15.0 or later
-   - Git
-
-2. **リポジトリセットアップ** / Repository Setup
-   ```bash
-   git clone https://github.com/your-username/BubblePopGame.git
-   cd BubblePopGame
-   open app/BubblePopGame.xcodeproj
-   ```
-
-3. **ビルド確認** / Build Verification
-   ```bash
-   xcodebuild build -project app/BubblePopGame.xcodeproj -scheme BubblePopGame
-   ```
-
-### 貢献方法 / How to Contribute
-
-1. **Issue作成**: 新機能要求やバグレポート
-2. **Fork**: リポジトリをフォーク
-3. **ブランチ作成**: `feature/your-feature-name`
-4. **実装**: 機能実装・テスト追加
-5. **プルリクエスト**: 詳細な説明とともに提出
-
-## 📜 ライセンス / License
-
-このプロジェクトは [MIT License](LICENSE) の下でライセンスされています。
-
-This project is licensed under the [MIT License](LICENSE).
-
-## 📞 サポート / Support
-
-### 問い合わせ方法 / Contact Methods
-
-- **GitHub Issues**: バグレポート・機能要求
-- **App Store**: アプリページからのお問い合わせ
-- **アクセシビリティ**: [accessibility-guide.md](docs/accessibility-guide.md)
-- **ユーザーサポート**: [support-documentation.md](docs/support-documentation.md)
-
-### よくある質問 / FAQ
-
-**Q: VoiceOverでゲームをプレイできますか？**  
-A: はい、完全にVoiceOverに対応しています。詳細は[アクセシビリティガイド](docs/accessibility-guide.md)をご覧ください。
-
-**Q: 個人情報は収集されますか？**  
-A: いいえ、一切収集しません。詳細は[プライバシーポリシー](docs/privacy-policy.md)をご確認ください。
-
-**Q: オフラインでプレイできますか？**  
-A: はい、インターネット接続は不要です。すべてのデータはローカルに保存されます。
-
----
-
-**🫧 美しいシャボン玉の世界をお楽しみください！**  
-**🫧 Enjoy the beautiful world of soap bubbles!**
-
----
-
-*Made with ❤️ using SwiftUI and SwiftData*
+MIT（[LICENSE](LICENSE)）
